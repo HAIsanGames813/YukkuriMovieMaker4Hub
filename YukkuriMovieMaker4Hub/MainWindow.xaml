@@ -1246,27 +1246,17 @@
                                     <ColumnDefinition Width="180"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- UI拡大率 (パラメーター: スライダー + 数値直接入力TextBox + %) -->
+                                <!-- UI拡大率 (数値直接入力TextBox + %) -->
                                 <TextBlock Grid.Row="0" Grid.Column="0"
                                            Text="{x:Static local:Translate.UiScale}" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
-                                <Grid Grid.Row="0" Grid.Column="1" VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="48"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Slider Grid.Column="0"
-                                            Minimum="50" Maximum="250" SmallChange="5" LargeChange="25"
-                                            Value="{Binding UiScalePercent, Mode=TwoWay}"
-                                            VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <TextBox Grid.Column="1"
-                                             Text="{Binding UiScaleText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBox Text="{Binding UiScaleText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                              KeyDown="UiScaleTextBox_KeyDown"
                                              VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
-                                             Height="26" Padding="2,0"/>
-                                    <TextBlock Grid.Column="2" Text="%" VerticalAlignment="Center" Margin="3,0,0,0"/>
-                                </Grid>
+                                             Width="70" Height="28" Padding="4,0"/>
+                                    <TextBlock Text="%" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                </StackPanel>
 
                                 <!-- 拡大率をリセット -->
                                 <TextBlock Grid.Row="1" Grid.Column="0"

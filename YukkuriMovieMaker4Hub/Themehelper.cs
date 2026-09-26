@@ -8,7 +8,7 @@ namespace YukkuriMovieMaker4Hub
 {
     /// <summary>
     /// ダイアログを開く際にApplication.Current.Resourcesの現在のテーマ値をWindow.Resourcesに同期し、
-    /// タイトルバーのダーク/ライトモード同期を行うヘルパー。
+    /// タイトルバーのダーク/ライトモード同期およびOwner制御を行うヘルパー。
     /// </summary>
     public static class ThemeHelper
     {
@@ -58,16 +58,46 @@ namespace YukkuriMovieMaker4Hub
             var appRes = Application.Current?.Resources;
             if (appRes == null) return;
 
-            // フォント
-            if (appRes["AppFont"] is FontFamily font && window.Resources.Contains("AppFont"))
-                window.Resources["AppFont"] = font;
+            // フォントの同期（Window自体のFontFamilyおよびリソース）
+            if (appRes["AppFont"] is FontFamily font)
+            {
+                window.FontFamily = font;
+                if (window.Resources.Contains("AppFont"))
+                    window.Resources["AppFont"] = font;
+            }
 
-            // ブラシ
+            // ブラシの同期
             foreach (var key in BrushKeys)
                 if (appRes[key] is SolidColorBrush brush && window.Resources.Contains(key))
                     window.Resources[key] = brush;
 
             ApplyTitleBarTheme(window, IsCurrentDarkTheme);
+
+            // ダイアログが閉じられたときにMainWindowが裏側にいかないよう、Ownerを自動補完し閉鎖時にアクティブ化
+            var mainWin = Application.Current?.MainWindow;
+            if (window != mainWin)
+            {
+                if (window.Owner == null && mainWin != null && mainWin.IsLoaded)
+                {
+                    try { window.Owner = mainWin; } catch { }
+                }
+
+                window.Closed += (s, e) =>
+                {
+                    try
+                    {
+                        if (window.Owner != null && window.Owner.IsVisible)
+                        {
+                            window.Owner.Activate();
+                        }
+                        else if (mainWin != null && mainWin.IsVisible)
+                        {
+                            mainWin.Activate();
+                        }
+                    }
+                    catch { }
+                };
+            }
         }
     }
 }
