@@ -1246,11 +1246,30 @@
                                     <ColumnDefinition Width="180"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- 外観テーマ -->
+                                <!-- UI拡大率 -->
                                 <TextBlock Grid.Row="0" Grid.Column="0"
-                                           Text="{x:Static local:Translate.ThemeSettings}" VerticalAlignment="Center"
+                                           Text="{x:Static local:Translate.UiScale}" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
                                 <ComboBox Grid.Row="0" Grid.Column="1"
+                                          ItemsSource="{Binding UiScaleOptions}"
+                                          SelectedItem="{Binding SelectedUiScaleOption}"
+                                          DisplayMemberPath="DisplayText"
+                                          Height="28" HorizontalAlignment="Right" Width="180"/>
+
+                                <!-- 拡大率をリセット -->
+                                <TextBlock Grid.Row="1" Grid.Column="0"
+                                           Text="" VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"/>
+                                <Button Grid.Row="1" Grid.Column="1"
+                                        Click="ResetUiScale_Click"
+                                        Content="{x:Static local:Translate.ResetUiScale}"
+                                        Height="28" HorizontalAlignment="Right" Width="180"/>
+
+                                <!-- 外観テーマ -->
+                                <TextBlock Grid.Row="2" Grid.Column="0"
+                                           Text="{x:Static local:Translate.ThemeSettings}" VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"/>
+                                <ComboBox Grid.Row="2" Grid.Column="1"
                                           SelectedValue="{Binding SelectedTheme}"
                                           SelectedValuePath="Tag" Height="28"
                                           HorizontalAlignment="Right" Width="180">
@@ -1261,20 +1280,20 @@
                                 </ComboBox>
 
                                 <!-- 言語設定 -->
-                                <TextBlock Grid.Row="1" Grid.Column="0"
+                                <TextBlock Grid.Row="3" Grid.Column="0"
                                            Text="{x:Static local:Translate.LanguageSettings}" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
-                                <ComboBox Grid.Row="1" Grid.Column="1"
+                                <ComboBox Grid.Row="3" Grid.Column="1"
                                           ItemsSource="{Binding Languages}"
                                           SelectedItem="{Binding SelectedLanguage}"
                                           DisplayMemberPath="Name"
                                           Height="28" HorizontalAlignment="Right" Width="180"/>
 
                                 <!-- フォント設定 (検索可能・フォント別プレビュー) -->
-                                <TextBlock Grid.Row="2" Grid.Column="0"
+                                <TextBlock Grid.Row="4" Grid.Column="0"
                                            Text="{x:Static local:Translate.FontSettings}" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
-                                <ComboBox Grid.Row="2" Grid.Column="1"
+                                <ComboBox Grid.Row="4" Grid.Column="1"
                                           ItemsSource="{Binding FilteredFonts}"
                                           SelectedItem="{Binding SelectedFontItem}"
                                           IsEditable="True"
@@ -1289,31 +1308,12 @@
                                 </ComboBox>
 
                                 <!-- フォント設定をリセット -->
-                                <TextBlock Grid.Row="3" Grid.Column="0"
-                                           Text="" VerticalAlignment="Center"
-                                           HorizontalAlignment="Left"/>
-                                <Button Grid.Row="3" Grid.Column="1"
-                                        Click="ResetFont_Click"
-                                        Content="{x:Static local:Translate.ResetFont}"
-                                        Height="28" HorizontalAlignment="Right" Width="180"/>
-
-                                <!-- UI拡大率 -->
-                                <TextBlock Grid.Row="4" Grid.Column="0"
-                                           Text="{x:Static local:Translate.UiScale}" VerticalAlignment="Center"
-                                           HorizontalAlignment="Left"/>
-                                <ComboBox Grid.Row="4" Grid.Column="1"
-                                          ItemsSource="{Binding UiScaleOptions}"
-                                          SelectedItem="{Binding SelectedUiScaleOption}"
-                                          DisplayMemberPath="DisplayText"
-                                          Height="28" HorizontalAlignment="Right" Width="180"/>
-
-                                <!-- 拡大率をリセット -->
                                 <TextBlock Grid.Row="5" Grid.Column="0"
                                            Text="" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
                                 <Button Grid.Row="5" Grid.Column="1"
-                                        Click="ResetUiScale_Click"
-                                        Content="{x:Static local:Translate.ResetUiScale}"
+                                        Click="ResetFont_Click"
+                                        Content="{x:Static local:Translate.ResetFont}"
                                         Height="28" HorizontalAlignment="Right" Width="180"/>
 
                                 <!-- YMM4起動時にHubを終了する -->
