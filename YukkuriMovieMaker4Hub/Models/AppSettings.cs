@@ -21,6 +21,8 @@ namespace YukkuriMovieMaker4Hub
         public string LanguageCode { get; set; } = "ja-JP";
         [JsonPropertyName("itemSize")]
         public double ItemSize { get; set; } = 300;
+        [JsonPropertyName("uiScale")]
+        public double UiScale { get; set; } = 1.0;
         [JsonPropertyName("instancePanelWidth")]
         public double InstancePanelWidth { get; set; } = 200;
         [JsonPropertyName("hideExePath")]

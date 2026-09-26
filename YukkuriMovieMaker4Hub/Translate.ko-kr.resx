@@ -501,4 +501,6 @@
 <data name="DeselectAll" xml:space="preserve"><value>모두 해제</value></data>
 <data name="SelectRange" xml:space="preserve"><value>범위 선택</value></data>
 <data name="CheckSelectedRange" xml:space="preserve"><value>선택 범위 체크</value></data>
+<data name="UiScale" xml:space="preserve"><value>UI 배율</value></data>
+<data name="ResetUiScale" xml:space="preserve"><value>배율 초기화</value></data>
 </root>

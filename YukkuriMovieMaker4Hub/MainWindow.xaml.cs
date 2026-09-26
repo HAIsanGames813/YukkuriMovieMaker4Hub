@@ -201,6 +201,66 @@ namespace YukkuriMovieMaker4Hub
             SaveAll();
             OnPropertyChanged(nameof(SelectedFontItem));
         }
+        public class ScaleOption
+        {
+            public string DisplayText { get; set; } = string.Empty;
+            public double Scale { get; set; }
+        }
+
+        public ObservableCollection<ScaleOption> UiScaleOptions { get; } = new ObservableCollection<ScaleOption>
+        {
+            new ScaleOption { DisplayText = "75%",  Scale = 0.75 },
+            new ScaleOption { DisplayText = "100%", Scale = 1.0 },
+            new ScaleOption { DisplayText = "125%", Scale = 1.25 },
+            new ScaleOption { DisplayText = "150%", Scale = 1.5 },
+            new ScaleOption { DisplayText = "175%", Scale = 1.75 },
+            new ScaleOption { DisplayText = "200%", Scale = 2.0 },
+        };
+
+        public double UiScale
+        {
+            get => _currentSettings.UiScale <= 0 ? 1.0 : _currentSettings.UiScale;
+            set
+            {
+                double clamped = Math.Clamp(Math.Round(value, 2), 0.5, 3.0);
+                if (Math.Abs(_currentSettings.UiScale - clamped) > 0.001)
+                {
+                    _currentSettings.UiScale = clamped;
+                    OnPropertyChanged(nameof(UiScale));
+                    OnPropertyChanged(nameof(SelectedUiScaleOption));
+                    SaveAll();
+                }
+            }
+        }
+
+        public ScaleOption? SelectedUiScaleOption
+        {
+            get => UiScaleOptions.FirstOrDefault(o => Math.Abs(o.Scale - UiScale) < 0.02)
+                ?? UiScaleOptions.FirstOrDefault(o => Math.Abs(o.Scale - 1.0) < 0.02);
+            set
+            {
+                if (value != null)
+                {
+                    UiScale = value.Scale;
+                }
+            }
+        }
+
+        private void ResetUiScale_Click(object sender, RoutedEventArgs e)
+        {
+            UiScale = 1.0;
+        }
+
+        private void MainWindow_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            {
+                e.Handled = true;
+                double delta = e.Delta > 0 ? 0.05 : -0.05;
+                UiScale = Math.Clamp(Math.Round(UiScale + delta, 2), 0.7, 2.5);
+            }
+        }
+
         // 既存の ItemSize を以下のように書き換えてください
         public double ItemSize
         {

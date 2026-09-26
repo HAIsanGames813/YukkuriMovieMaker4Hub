@@ -501,4 +501,6 @@
 <data name="DeselectAll" xml:space="preserve"><value>取消全選</value></data>
 <data name="SelectRange" xml:space="preserve"><value>選擇範圍</value></data>
 <data name="CheckSelectedRange" xml:space="preserve"><value>勾選選取範圍</value></data>
+<data name="UiScale" xml:space="preserve"><value>介面縮放</value></data>
+<data name="ResetUiScale" xml:space="preserve"><value>重置縮放</value></data>
 </root>

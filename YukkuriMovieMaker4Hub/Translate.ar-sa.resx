@@ -501,4 +501,6 @@
 <data name="DeselectAll" xml:space="preserve"><value>إلغاء تحديد الكل</value></data>
 <data name="SelectRange" xml:space="preserve"><value>تحديد نطاق</value></data>
 <data name="CheckSelectedRange" xml:space="preserve"><value>تحديد النطاق المحدد</value></data>
+<data name="UiScale" xml:space="preserve"><value>مقياس واجهة المستخدم</value></data>
+<data name="ResetUiScale" xml:space="preserve"><value>إعادة تعيين المقياس</value></data>
 </root>

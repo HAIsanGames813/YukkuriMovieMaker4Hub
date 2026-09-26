@@ -476,3 +476,5 @@
 "DeselectAll","選択解除","選択解除","Deselect all","取消全选","取消全選","모두 해제","Deseleccionar todo","إلغاء تحديد الكل","Batalkan semua"
 "SelectRange","範囲選択","範囲選択","Select range","选择范围","選擇範圍","범위 선택","Seleccionar rango","تحديد نطاق","Pilih rentang"
 "CheckSelectedRange","選択範囲を適用ボタン","選択範囲をチェック","Check selected range","勾选选中范围","勾選選取範圍","선택 범위 체크","Marcar rango seleccionado","تحديد النطاق المحدد","Centang rentang terpilih"
+"UiScale","UI拡大率ラベル","UI拡大率","UI Scale","界面缩放","介面縮放","UI 배율","Escala de IU","مقياس واجهة المستخدم","Skala UI"
+"ResetUiScale","UI拡大率リセットボタン","拡大率をリセット","Reset scale","重置缩放","重置縮放","배율 초기화","Restablecer escala","إعادة تعيين المقياس","Reset skala"

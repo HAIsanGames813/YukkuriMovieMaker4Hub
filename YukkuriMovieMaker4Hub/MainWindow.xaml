@@ -9,7 +9,8 @@
         WindowStartupLocation="CenterScreen"
         Loaded="MainWindow_Loaded"
         SizeChanged="MainWindow_SizeChanged"
-        Closing="MainWindow_Closing">
+        Closing="MainWindow_Closing"
+        PreviewMouseWheel="MainWindow_PreviewMouseWheel">
     <Window.Resources>
         <local:BooleanToStatusConverter x:Key="BooleanToStatusConverter"/>
         <local:BooleanToColorConverter x:Key="BooleanToColorConverter"/>
@@ -119,7 +120,10 @@
         <FontFamily x:Key="AppFont">Yu Gothic UI, Segoe UI, sans-serif</FontFamily>
     </Window.Resources>
 
-    <Grid>
+    <Grid x:Name="RootLayoutGrid">
+        <Grid.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}"/>
+        </Grid.LayoutTransform>
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="InstancePanelColumn" Width="200" MinWidth="150" MaxWidth="400"/>
             <ColumnDefinition Width="4"/>
@@ -1234,6 +1238,8 @@
                                     <RowDefinition Height="38"/>
                                     <RowDefinition Height="38"/>
                                     <RowDefinition Height="38"/>
+                                    <RowDefinition Height="38"/>
+                                    <RowDefinition Height="38"/>
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -1291,43 +1297,62 @@
                                         Content="{x:Static local:Translate.ResetFont}"
                                         Height="28" HorizontalAlignment="Right" Width="180"/>
 
-                                <!-- YMM4起動時にHubを終了する -->
+                                <!-- UI拡大率 -->
                                 <TextBlock Grid.Row="4" Grid.Column="0"
+                                           Text="{x:Static local:Translate.UiScale}" VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"/>
+                                <ComboBox Grid.Row="4" Grid.Column="1"
+                                          ItemsSource="{Binding UiScaleOptions}"
+                                          SelectedItem="{Binding SelectedUiScaleOption}"
+                                          DisplayMemberPath="DisplayText"
+                                          Height="28" HorizontalAlignment="Right" Width="180"/>
+
+                                <!-- 拡大率をリセット -->
+                                <TextBlock Grid.Row="5" Grid.Column="0"
+                                           Text="" VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"/>
+                                <Button Grid.Row="5" Grid.Column="1"
+                                        Click="ResetUiScale_Click"
+                                        Content="{x:Static local:Translate.ResetUiScale}"
+                                        Height="28" HorizontalAlignment="Right" Width="180"/>
+
+                                <!-- YMM4起動時にHubを終了する -->
+                                <TextBlock Grid.Row="6" Grid.Column="0"
                                            Text="{x:Static local:Translate.ExitHubOnYmm4Start}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="4" Grid.Column="1"
+                                <CheckBox Grid.Row="6" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding CloseOnLaunch}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
                                 <!-- Github以外からのダウンロード時サイトを開く -->
-                                <TextBlock Grid.Row="5" Grid.Column="0"
+                                <TextBlock Grid.Row="7" Grid.Column="0"
                                            Text="{x:Static local:Translate.AutoOpenSiteOnBulkDownload}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="5" Grid.Column="1"
+                                <CheckBox Grid.Row="7" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding AutoOpenSiteOnBulkDownload}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
                                 <!-- フォルダパスを非表示にする -->
-                                <TextBlock Grid.Row="6" Grid.Column="0"
+                                <TextBlock Grid.Row="8" Grid.Column="0"
                                            Text="{x:Static local:Translate.HideExePath}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="6" Grid.Column="1"
+                                <CheckBox Grid.Row="8" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding HideExePath}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
-                                <TextBlock Grid.Row="7" Grid.Column="0"
+                                <TextBlock Grid.Row="9" Grid.Column="0"
                                            Text="{x:Static local:Translate.AlwaysShowInstanceList}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="7" Grid.Column="1"
+                                <CheckBox Grid.Row="9" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding KeepInstancePanelVisible}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
-                                <TextBlock Grid.Row="8" Grid.Column="0"
+                                <TextBlock Grid.Row="10" Grid.Column="0"
                                            Text="{x:Static local:Translate.AlwaysShowPortalMenu}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="8" Grid.Column="1"
+                                <CheckBox Grid.Row="10" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding KeepPortalMenuVisible}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
