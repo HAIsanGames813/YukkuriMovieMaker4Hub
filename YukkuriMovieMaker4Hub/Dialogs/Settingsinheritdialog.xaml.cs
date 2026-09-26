@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 
 namespace YukkuriMovieMaker4Hub
 {
@@ -19,9 +19,6 @@ namespace YukkuriMovieMaker4Hub
         public string Description { get; set; } = string.Empty;
         public string Category { get; set; } = "標準";
         public bool IsPlugin { get; set; }
-        public Brush BadgeBrush => IsPlugin
-            ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#9C27B0"))
-            : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0078D4"));
 
         private bool _isChecked;
         public bool IsChecked
@@ -108,7 +105,7 @@ namespace YukkuriMovieMaker4Hub
 
         private readonly IReadOnlyList<InstanceInfo>? _instances;
         private string _settingsDir = string.Empty;
-        private readonly List<SettingsFileItem> _items = new();
+        private readonly ObservableCollection<SettingsFileItem> _items = new();
         private int _lastCheckedIndex = -1;
 
         public List<string> SelectedFiles { get; private set; } = new();
@@ -176,25 +173,23 @@ namespace YukkuriMovieMaker4Hub
                             ? rawName.Substring("YukkuriMovieMaker.".Length)
                             : rawName;
 
+                        // 判定方法：最初に YukkuriMovieMaker とついてたら標準、でなければプラグイン
+                        bool isStandard = fn.StartsWith("YukkuriMovieMaker", StringComparison.OrdinalIgnoreCase);
+                        string category = isStandard ? "標準" : "プラグイン";
+
                         string description;
                         bool defaultChecked;
-                        string category;
-                        bool isPlugin;
 
                         if (_knownDefinitions.TryGetValue(fn, out var meta))
                         {
                             description = !string.IsNullOrEmpty(meta.Description) ? meta.Description : displayName;
                             defaultChecked = meta.DefaultChecked;
-                            isPlugin = fn.Contains(".Plugin.");
-                            category = isPlugin ? "プラグイン" : "標準";
                         }
                         else
                         {
-                            // リストに載っていない未知のファイルはすべてプラグイン設定として明示
-                            description = $"プラグイン設定 ({displayName})";
+                            // 既知リスト外のもの
+                            description = isStandard ? displayName : $"プラグイン設定 ({displayName})";
                             defaultChecked = false;
-                            isPlugin = true;
-                            category = "プラグイン";
                         }
 
                         _items.Add(new SettingsFileItem
@@ -203,7 +198,7 @@ namespace YukkuriMovieMaker4Hub
                             DisplayName = displayName,
                             Description = description,
                             Category = category,
-                            IsPlugin = isPlugin,
+                            IsPlugin = !isStandard,
                             IsChecked = defaultChecked
                         });
                     }
@@ -211,8 +206,8 @@ namespace YukkuriMovieMaker4Hub
             }
             catch { }
 
-            FileList.ItemsSource = null;
-            FileList.ItemsSource = _items;
+            FileListGrid.ItemsSource = null;
+            FileListGrid.ItemsSource = _items;
         }
 
         private void SelectAll_Click(object sender, RoutedEventArgs e)
@@ -227,7 +222,7 @@ namespace YukkuriMovieMaker4Hub
 
         private void CheckSelectedRange_Click(object sender, RoutedEventArgs e)
         {
-            var selectedItems = FileList.SelectedItems.OfType<SettingsFileItem>().ToList();
+            var selectedItems = FileListGrid.SelectedItems.OfType<SettingsFileItem>().ToList();
             if (selectedItems.Count > 0)
             {
                 foreach (var item in selectedItems) item.IsChecked = true;
