@@ -5,6 +5,7 @@
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         x:Name="RootWindow"
         Title="{Binding HubTitle}" Height="640" Width="960" MinHeight="420" MinWidth="600"
+        FontFamily="{DynamicResource AppFont}"
         WindowStartupLocation="CenterScreen"
         Loaded="MainWindow_Loaded"
         SizeChanged="MainWindow_SizeChanged"

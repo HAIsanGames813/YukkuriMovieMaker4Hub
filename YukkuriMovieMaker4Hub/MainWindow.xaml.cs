@@ -790,7 +790,11 @@ namespace YukkuriMovieMaker4Hub
 
         private void SetThemeColors(string bg, string panel, string item, string text, string subText, string accent, string border)
         {
-            var font = new FontFamily(_currentSettings.FontFamily);
+            string fontName = string.IsNullOrWhiteSpace(_currentSettings.FontFamily) ? "Yu Gothic UI, Segoe UI, sans-serif" : _currentSettings.FontFamily;
+            var font = new FontFamily(fontName);
+
+            // MainWindow 自体の FontFamily を即時変更
+            this.FontFamily = font;
 
             var brushes = new Dictionary<string, SolidColorBrush>
             {
@@ -808,10 +812,11 @@ namespace YukkuriMovieMaker4Hub
             foreach (var kv in brushes)
                 Application.Current.Resources[kv.Key] = kv.Value;
 
-            // ② 既に開いている全ウィンドウの Window.Resources を直接更新する
+            // ② 既に開いている全ウィンドウの Window.Resources および Window.FontFamily を直接更新する
             //    （Window.Resources は Application.Resources より優先されるため、ここも更新が必要）
             foreach (Window win in Application.Current.Windows)
             {
+                win.FontFamily = font;
                 if (win.Resources.Contains("AppFont"))
                     win.Resources["AppFont"] = font;
                 foreach (var kv in brushes)
