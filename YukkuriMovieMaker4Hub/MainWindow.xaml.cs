@@ -157,6 +157,7 @@ namespace YukkuriMovieMaker4Hub
                     {
                         _currentSettings.LanguageCode = value.Code;
                         _settingsManager.Save(_currentSettings);
+                        InitializeFonts();
                     }
                 }
             }
@@ -188,8 +189,17 @@ namespace YukkuriMovieMaker4Hub
         public PluginCatalogItem? SelectedOnlinePlugin { get => _selectedOnlinePlugin; set { _selectedOnlinePlugin = value; OnPropertyChanged(nameof(SelectedOnlinePlugin)); if (value != null) _ = LoadReleaseDetails(value); } }
         public FontItem? SelectedFontItem
         {
-            get => FilteredFonts.FirstOrDefault(f => f.InternalName == _currentSettings.FontFamily);
+            get => FilteredFonts.FirstOrDefault(f => f.InternalName == _currentSettings.FontFamily)
+                ?? _allFonts.FirstOrDefault(f => f.InternalName == _currentSettings.FontFamily);
             set { if (value != null) { _currentSettings.FontFamily = value.InternalName; ApplyTheme(); SaveAll(); OnPropertyChanged(nameof(SelectedFontItem)); } }
+        }
+
+        private void ResetFont_Click(object sender, RoutedEventArgs e)
+        {
+            _currentSettings.FontFamily = "Yu Gothic UI, Segoe UI, sans-serif";
+            ApplyTheme();
+            SaveAll();
+            OnPropertyChanged(nameof(SelectedFontItem));
         }
         // 既存の ItemSize を以下のように書き換えてください
         public double ItemSize
@@ -262,6 +272,7 @@ namespace YukkuriMovieMaker4Hub
 
         private bool _isInstancePanelVisible = true;
         private bool _instancePanelAutoHidden;
+        private double _lastLayoutWindowWidth;
         public bool IsInstancePanelVisible
         {
             get => _isInstancePanelVisible;
@@ -455,6 +466,7 @@ namespace YukkuriMovieMaker4Hub
 
             InitializeComponent();
             this.DataContext = this;
+            RestoreWindowBounds();
 
             // インスタンスパネルの初期幅を復元
             if (InstancePanelColumn != null)
@@ -672,7 +684,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"{Translate.DownloadError}\n{ex.Message}", Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"{Translate.DownloadError}\r\n{ex.Message}", Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -883,6 +895,7 @@ namespace YukkuriMovieMaker4Hub
                     HidePortalMenu();
                     _portalMenuAutoHidden = true;
                 }
+                _lastLayoutWindowWidth = windowWidth;
                 return;
             }
 
@@ -897,12 +910,34 @@ namespace YukkuriMovieMaker4Hub
                 _portalMenuAutoHidden = false;
             }
 
-            // メインタブ領域をおよそ760px確保し、余った幅だけインスタンス一覧を広げる。
             if (IsInstancePanelVisible)
-            {
-                double desiredWidth = Math.Clamp(windowWidth - 760, _currentSettings.InstancePanelWidth, 400);
-                InstancePanelColumn.Width = new GridLength(desiredWidth);
-            }
+                AdjustInstancePanelForWindowWidth(windowWidth);
+
+            _lastLayoutWindowWidth = windowWidth;
+        }
+
+        private void AdjustInstancePanelForWindowWidth(double windowWidth)
+        {
+            // コンパクトから復帰した直後は差分を無視し、ユーザーが決めた幅を保つ。
+            if (_lastLayoutWindowWidth < 900)
+                return;
+
+            double delta = windowWidth - _lastLayoutWindowWidth;
+            if (Math.Abs(delta) < 0.5)
+                return;
+
+            const double minWidth = 150;
+            const double maxWidth = 400;
+            double current = InstancePanelColumn.ActualWidth;
+            if (current <= 0)
+                current = InstancePanelColumn.Width.IsAbsolute
+                    ? InstancePanelColumn.Width.Value
+                    : _currentSettings.InstancePanelWidth;
+
+            // 増減分はインスタンス一覧に先に割り当て、メインエリア幅を維持する。
+            double desired = Math.Clamp(current + delta, minWidth, maxWidth);
+            InstancePanelColumn.Width = new GridLength(desired);
+            _currentSettings.InstancePanelWidth = desired;
         }
 
         private void HideInstancePanel()
@@ -1461,7 +1496,7 @@ namespace YukkuriMovieMaker4Hub
         private List<PluginCatalogItem> ParseYmm4PluginsYaml(string yaml)
         {
             var plugins = new List<PluginCatalogItem>();
-            var lines = yaml.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+            var lines = yaml.Split(new[] { "\r\n", "\r", "\r\n" }, StringSplitOptions.None);
             PluginCatalogItem? current = null;
             bool inLinks = false;
             bool inTags = false;
@@ -1682,7 +1717,7 @@ namespace YukkuriMovieMaker4Hub
                             File.Copy(downloadFile, targetPath, true);
 
                             UpdateCentralPluginsInfo(pluginBaseDir, pluginDirName, plugin, release.TagName, releasePublishedAt);
-                            Dispatcher.Invoke(() => progressWin.AddReadme(plugin.Name, $"【{instance.Name}】\n\n{string.Format(Translate.DllInstalledMsg, pluginDirName)}"));
+                            Dispatcher.Invoke(() => progressWin.AddReadme(plugin.Name, $"【{instance.Name}】\r\n\r\n{string.Format(Translate.DllInstalledMsg, pluginDirName)}"));
                             return;
                         }
 
@@ -1727,7 +1762,7 @@ namespace YukkuriMovieMaker4Hub
                                     return n.Contains("readme") || n.Contains("説明書") || n.Contains("はじめに");
                                 });
                             string readmeContent = readmeFile != null ? File.ReadAllText(readmeFile) : Translate.NoReadme;
-                            Dispatcher.Invoke(() => progressWin.AddReadme(plugin.Name, $"【{instance.Name}】\n\n{readmeContent}"));
+                            Dispatcher.Invoke(() => progressWin.AddReadme(plugin.Name, $"【{instance.Name}】\r\n\r\n{readmeContent}"));
                         }
                         else
                         {
@@ -2279,7 +2314,7 @@ namespace YukkuriMovieMaker4Hub
 
             if (!isDirectory && !isFile)
             {
-                MessageBox.Show($"{Translate.TargetNotFound}\n{currentPath}");
+                MessageBox.Show($"{Translate.TargetNotFound}\r\n{currentPath}");
                 return;
             }
 
@@ -2367,7 +2402,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"{Translate.RenameError}\n{ex.Message}");
+                MessageBox.Show($"{Translate.RenameError}\r\n{ex.Message}");
             }
         }
 
@@ -2927,7 +2962,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"{Translate.InheritFailed}\n{ex.Message}");
+                MessageBox.Show($"{Translate.InheritFailed}\r\n{ex.Message}");
             }
         }
         private void AddProjectDir_Click(object sender, RoutedEventArgs e)
@@ -3645,7 +3680,7 @@ namespace YukkuriMovieMaker4Hub
                 foreach (var plugin in plugins)
                 {
                     currentTask++;
-                    string statusMsg = $"[{currentTask}/{totalTasks}] {instance.Name} - {plugin.Name}";
+                    string statusMsg = $"[{currentTask}/{totalTasks}] {instance.Name}/{plugin.Name}";
                     progressWin.UpdateStatus(statusMsg, ((double)(currentTask - 1) / totalTasks) * 100, $"{currentTask} / {totalTasks}");
 
                     try
@@ -3674,7 +3709,7 @@ namespace YukkuriMovieMaker4Hub
                     }
                     catch (Exception ex)
                     {
-                        progressWin.AddReadme(plugin.Name, $"[{instance.Name}]\n\n{Translate.LoadError}{ex.Message}");
+                        progressWin.AddReadme(plugin.Name, $"[{instance.Name}]\r\n\r\n{Translate.LoadError}{ex.Message}");
                     }
 
                     progressWin.UpdateStatus(statusMsg, ((double)currentTask / totalTasks) * 100, $"{currentTask} / {totalTasks}");
@@ -3694,6 +3729,66 @@ namespace YukkuriMovieMaker4Hub
             UpdateResponsiveLayout(ActualWidth);
             UpdatePortalMenuLayout();
             UpdateToggleLanes();
+        }
+
+        private void MainWindow_Closing(object sender, CancelEventArgs e)
+        {
+            SaveWindowBounds();
+        }
+
+        private void RestoreWindowBounds()
+        {
+            if (_currentSettings.WindowWidth is not double width ||
+                _currentSettings.WindowHeight is not double height)
+                return;
+
+            width = Math.Clamp(width, MinWidth, SystemParameters.VirtualScreenWidth);
+            height = Math.Clamp(height, MinHeight, SystemParameters.VirtualScreenHeight);
+
+            if (_currentSettings.WindowLeft is double left && _currentSettings.WindowTop is double top)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                double vsLeft = SystemParameters.VirtualScreenLeft;
+                double vsTop = SystemParameters.VirtualScreenTop;
+                double vsRight = vsLeft + SystemParameters.VirtualScreenWidth;
+                double vsBottom = vsTop + SystemParameters.VirtualScreenHeight;
+
+                bool offScreen = left + width < vsLeft + 50
+                    || left > vsRight - 50
+                    || top + 40 < vsTop
+                    || top > vsBottom - 50;
+                if (offScreen)
+                {
+                    var workArea = SystemParameters.WorkArea;
+                    left = workArea.Left + Math.Max(0, (workArea.Width - width) / 2);
+                    top = workArea.Top + Math.Max(0, (workArea.Height - height) / 2);
+                }
+
+                Left = left;
+                Top = top;
+            }
+
+            Width = width;
+            Height = height;
+
+            if (_currentSettings.WindowMaximized)
+                WindowState = System.Windows.WindowState.Maximized;
+        }
+
+        private void SaveWindowBounds()
+        {
+            var bounds = WindowState == System.Windows.WindowState.Normal
+                ? new Rect(Left, Top, Width, Height)
+                : RestoreBounds;
+
+            _currentSettings.WindowLeft = bounds.Left;
+            _currentSettings.WindowTop = bounds.Top;
+            _currentSettings.WindowWidth = bounds.Width;
+            _currentSettings.WindowHeight = bounds.Height;
+            _currentSettings.WindowMaximized = WindowState == System.Windows.WindowState.Maximized;
+            if (IsInstancePanelVisible && InstancePanelColumn.ActualWidth > 0)
+                _currentSettings.InstancePanelWidth = Math.Clamp(InstancePanelColumn.ActualWidth, 150, 400);
+            SaveAll();
         }
 
         private void PortalCardSelection_Click(object sender, MouseButtonEventArgs e)

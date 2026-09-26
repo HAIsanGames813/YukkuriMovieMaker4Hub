@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
-
 
 namespace YukkuriMovieMaker4Hub
 {
@@ -19,7 +19,25 @@ namespace YukkuriMovieMaker4Hub
             InitializeComponent();
             ThemeHelper.Sync(this);
             DataContext = this;
+            SuppressScriptErrors(ReleaseBrowser);
             LoadReleases();
+        }
+
+        private static void SuppressScriptErrors(WebBrowser? wb)
+        {
+            if (wb == null) return;
+            try
+            {
+                var axIWebBrowser2 = typeof(WebBrowser).GetProperty(
+                    "AxIWebBrowser2",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var comObj = axIWebBrowser2?.GetValue(wb);
+                comObj?.GetType().InvokeMember(
+                    "Silent",
+                    System.Reflection.BindingFlags.SetProperty,
+                    null, comObj, new object[] { true });
+            }
+            catch { }
         }
 
         public string DialogTitle => string.Format(Translate.VersionReleaseSelectTitle, _plugin.Owner?.ToUpper(), _plugin.Repo?.ToUpper());
@@ -74,7 +92,7 @@ namespace YukkuriMovieMaker4Hub
                 }
             }
 
-            ReleaseNameText.Text = release.TagName; // Or appropriate property
+            ReleaseNameText.Text = release.TagName;
             TagText.Text = release.TagName;
             DateText.Text = release.PublishedAt.ToString("yyyy/MM/dd HH:mm");
             
@@ -106,21 +124,78 @@ namespace YukkuriMovieMaker4Hub
 
         private static string ConvertMarkdownToHtml(string markdown)
         {
-            // GitHub の旧来の添付画像形式では、src が Markdown リンクになっていることがある。
-            // そのままではブラウザが画像 URL として解釈できないため、実 URL に正規化する。
-            markdown = System.Text.RegularExpressions.Regex.Replace(
+            markdown = Regex.Replace(
                 markdown,
                 @"(?<prefix><img\b[^>]*?\bsrc\s*=\s*(?<quote>[""']))\[(?:[^\]]*)\]\((?<url>https?://[^)\s]+)\)(?<suffix>\k<quote>)",
                 match => $"{match.Groups["prefix"].Value}{match.Groups["url"].Value}{match.Groups["suffix"].Value}",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                RegexOptions.IgnoreCase);
+
+            bool isDark = ThemeHelper.IsCurrentDarkTheme;
+            string bgColor = isDark ? "#1E1E1E" : "#FFFFFF";
+            string textColor = isDark ? "#E0E0E0" : "#24292F";
+            string headingBorder = isDark ? "#3E3E42" : "#D0D7DE";
+            string linkColor = isDark ? "#58A6FF" : "#0969DA";
+            string codeBg = isDark ? "#2D2D30" : "#F6F8FA";
+            string codeBorder = isDark ? "#3E3E42" : "#D0D7DE";
+            string blockquoteColor = isDark ? "#8B949E" : "#57606A";
+            string blockquoteBorder = isDark ? "#3E3E42" : "#D0D7DE";
 
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'><style>");
-            sb.AppendLine("body{font-family:Segoe UI,sans-serif;font-size:13px;margin:8px;}");
-            sb.AppendLine("pre{background:#f4f4f4;padding:8px;border-radius:4px;overflow-x:auto;}");
-            sb.AppendLine("code{background:#f4f4f4;padding:1px 4px;border-radius:2px;}");
-            sb.AppendLine("img{max-width:100%;height:auto !important;}");
+            sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'>");
+            sb.AppendLine("<meta http-equiv='X-UA-Compatible' content='IE=edge'/>");
+            sb.AppendLine("<style>");
+            sb.AppendLine($"html {{ color-scheme: {(isDark ? "dark" : "light")}; }}");
+            if (isDark)
+            {
+                sb.AppendLine("html, body {");
+                sb.AppendLine("  scrollbar-face-color: #454545;");
+                sb.AppendLine("  scrollbar-track-color: #1E1E1E;");
+                sb.AppendLine("  scrollbar-arrow-color: #CCCCCC;");
+                sb.AppendLine("  scrollbar-highlight-color: #454545;");
+                sb.AppendLine("  scrollbar-3dlight-color: #1E1E1E;");
+                sb.AppendLine("  scrollbar-shadow-color: #1E1E1E;");
+                sb.AppendLine("  scrollbar-darkshadow-color: #1E1E1E;");
+                sb.AppendLine("  scrollbar-base-color: #1E1E1E;");
+                sb.AppendLine("  scrollbar-color: #555555 #1E1E1E;");
+                sb.AppendLine("  scrollbar-width: thin;");
+                sb.AppendLine("}");
+                sb.AppendLine("::-webkit-scrollbar { width: 10px; height: 10px; background: #1E1E1E; }");
+                sb.AppendLine("::-webkit-scrollbar-thumb { background: #454545; border: 1px solid #1E1E1E; }");
+                sb.AppendLine("::-webkit-scrollbar-thumb:hover { background: #555555; }");
+                sb.AppendLine("::-webkit-scrollbar-track { background: #1E1E1E; }");
+            }
+            else
+            {
+                sb.AppendLine("html, body {");
+                sb.AppendLine("  scrollbar-face-color: #C6C6C6;");
+                sb.AppendLine("  scrollbar-track-color: #F0F0F0;");
+                sb.AppendLine("  scrollbar-arrow-color: #333333;");
+                sb.AppendLine("  scrollbar-highlight-color: #FFFFFF;");
+                sb.AppendLine("  scrollbar-3dlight-color: #D0D0D0;");
+                sb.AppendLine("  scrollbar-shadow-color: #A0A0A0;");
+                sb.AppendLine("  scrollbar-darkshadow-color: #808080;");
+                sb.AppendLine("  scrollbar-base-color: #F0F0F0;");
+                sb.AppendLine("  scrollbar-color: #A0A0A0 #F0F0F0;");
+                sb.AppendLine("  scrollbar-width: thin;");
+                sb.AppendLine("}");
+                sb.AppendLine("::-webkit-scrollbar { width: 10px; height: 10px; background: #F0F0F0; }");
+                sb.AppendLine("::-webkit-scrollbar-thumb { background: #C6C6C6; border: 1px solid #F0F0F0; }");
+                sb.AppendLine("::-webkit-scrollbar-thumb:hover { background: #A0A0A0; }");
+                sb.AppendLine("::-webkit-scrollbar-track { background: #F0F0F0; }");
+            }
+            sb.AppendLine($"body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Meiryo', sans-serif; font-size: 13px; line-height: 1.6; padding: 12px; margin: 0; background-color: {bgColor}; color: {textColor}; }}");
+            sb.AppendLine($"h1, h2, h3, h4, h5, h6 {{ margin-top: 18px; margin-bottom: 8px; font-weight: bold; line-height: 1.25; border-bottom: 1px solid {headingBorder}; padding-bottom: 4px; color: {textColor}; }}");
+            sb.AppendLine("h1 { font-size: 18px; } h2 { font-size: 16px; } h3 { font-size: 14px; }");
+            sb.AppendLine("p { margin-top: 0; margin-bottom: 10px; }");
+            sb.AppendLine($"a {{ color: {linkColor}; text-decoration: none; }}");
+            sb.AppendLine("a:hover { text-decoration: underline; }");
+            sb.AppendLine($"pre {{ background-color: {codeBg}; border: 1px solid {codeBorder}; padding: 8px; border-radius: 4px; overflow-x: auto; font-family: Consolas, monospace; font-size: 12px; color: {textColor}; }}");
+            sb.AppendLine($"code {{ background-color: {codeBg}; padding: 1px 4px; border-radius: 2px; font-family: Consolas, monospace; font-size: 12px; color: {textColor}; }}");
+            sb.AppendLine("pre code { background: none; padding: 0; }");
+            sb.AppendLine($"blockquote {{ padding: 0 1em; color: {blockquoteColor}; border-left: 0.25em solid {blockquoteBorder}; margin: 0 0 12px 0; }}");
+            sb.AppendLine("img { max-width: 100% !important; height: auto !important; }");
             sb.AppendLine("</style></head><body>");
+
             var lines = markdown.Replace("\r\n", "\n").Split('\n');
             foreach (var line in lines)
             {
@@ -128,10 +203,8 @@ namespace YukkuriMovieMaker4Hub
                 if (l.StartsWith("### ")) sb.AppendLine($"<h3>{System.Web.HttpUtility.HtmlEncode(l.Substring(4))}</h3>");
                 else if (l.StartsWith("## ")) sb.AppendLine($"<h2>{System.Web.HttpUtility.HtmlEncode(l.Substring(3))}</h2>");
                 else if (l.StartsWith("# ")) sb.AppendLine($"<h1>{System.Web.HttpUtility.HtmlEncode(l.Substring(2))}</h1>");
-                // GitHub がサニタイズ済みで返す、配置用 p 要素と画像だけは HTML として通す。
-                // これ以外の HTML は従来どおり文字列として表示し、意図しないスクリプト実行を防ぐ。
-                else if (System.Text.RegularExpressions.Regex.IsMatch(l, @"^\s*</?p(?:\s+align\s*=\s*[""'][^""']*[""'])?\s*>\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-                    || System.Text.RegularExpressions.Regex.IsMatch(l, "^\\s*<img\\b[^>]*>\\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                else if (Regex.IsMatch(l, @"^\s*</?p(?:\s+align\s*=\s*[""'][^""']*[""'])?\s*>\s*$", RegexOptions.IgnoreCase)
+                    || Regex.IsMatch(l, "^\\s*<img\\b[^>]*>\\s*$", RegexOptions.IgnoreCase))
                     sb.AppendLine(l);
                 else sb.AppendLine($"<p>{System.Web.HttpUtility.HtmlEncode(l)}</p>");
             }
@@ -142,7 +215,6 @@ namespace YukkuriMovieMaker4Hub
         private void LoadAssets(GitHubReleaseDetail release)
         {
             AssetsCountText.Text = Translate.DistributionAssets;
-            // Wrap in a list of 1 to fit the ItemTemplate binding expected (just showing BrowserDownloadUrl/FileName if available directly on GitHubReleaseDetail, otherwise just the detail itself as asset)
             AssetList.ItemsSource = new[] { release };
         }
 

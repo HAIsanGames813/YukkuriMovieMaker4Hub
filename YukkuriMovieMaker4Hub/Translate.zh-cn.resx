@@ -494,4 +494,11 @@
 <data name="LanguageIndonesian" xml:space="preserve"><value>Bahasa Indonesia</value></data>
 <data name="SiteItemCount" xml:space="preserve"><value>{0} ({1})</value></data>
 <data name="Uploader" xml:space="preserve"><value>上传站</value></data>
+<data name="FontSettings" xml:space="preserve"><value>字体</value></data>
+<data name="FontSearchPlaceholder" xml:space="preserve"><value>搜索字体...</value></data>
+<data name="ResetFont" xml:space="preserve"><value>重置字体</value></data>
+<data name="SelectAll" xml:space="preserve"><value>全选</value></data>
+<data name="DeselectAll" xml:space="preserve"><value>取消全选</value></data>
+<data name="SelectRange" xml:space="preserve"><value>选择范围</value></data>
+<data name="CheckSelectedRange" xml:space="preserve"><value>勾选选中范围</value></data>
 </root>

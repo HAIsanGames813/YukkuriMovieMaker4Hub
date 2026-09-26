@@ -7,7 +7,8 @@
         Title="{Binding HubTitle}" Height="640" Width="960" MinHeight="420" MinWidth="600"
         WindowStartupLocation="CenterScreen"
         Loaded="MainWindow_Loaded"
-        SizeChanged="MainWindow_SizeChanged">
+        SizeChanged="MainWindow_SizeChanged"
+        Closing="MainWindow_Closing">
     <Window.Resources>
         <local:BooleanToStatusConverter x:Key="BooleanToStatusConverter"/>
         <local:BooleanToColorConverter x:Key="BooleanToColorConverter"/>
@@ -1230,10 +1231,12 @@
                                     <RowDefinition Height="38"/>
                                     <RowDefinition Height="38"/>
                                     <RowDefinition Height="38"/>
+                                    <RowDefinition Height="38"/>
+                                    <RowDefinition Height="38"/>
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="180"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- 外観テーマ -->
@@ -1243,7 +1246,7 @@
                                 <ComboBox Grid.Row="0" Grid.Column="1"
                                           SelectedValue="{Binding SelectedTheme}"
                                           SelectedValuePath="Tag" Height="28"
-                                          HorizontalAlignment="Right" Width="150">
+                                          HorizontalAlignment="Right" Width="180">
                                     <ComboBoxItem Content="{x:Static local:Translate.WindowsStandard}" Tag="{x:Static local:AppTheme.Windows}"/>
                                     <ComboBoxItem Content="{x:Static local:Translate.Light}" Tag="{x:Static local:AppTheme.Light}"/>
                                     <ComboBoxItem Content="{x:Static local:Translate.Dark}" Tag="{x:Static local:AppTheme.Dark}"/>
@@ -1258,45 +1261,72 @@
                                           ItemsSource="{Binding Languages}"
                                           SelectedItem="{Binding SelectedLanguage}"
                                           DisplayMemberPath="Name"
-                                          Height="28" HorizontalAlignment="Right" Width="150"/>
+                                          Height="28" HorizontalAlignment="Right" Width="180"/>
+
+                                <!-- フォント設定 (検索可能・フォント別プレビュー) -->
+                                <TextBlock Grid.Row="2" Grid.Column="0"
+                                           Text="{x:Static local:Translate.FontSettings}" VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"/>
+                                <ComboBox Grid.Row="2" Grid.Column="1"
+                                          ItemsSource="{Binding FilteredFonts}"
+                                          SelectedItem="{Binding SelectedFontItem}"
+                                          IsEditable="True"
+                                          IsTextSearchEnabled="True"
+                                          TextSearch.TextPath="DisplayName"
+                                          Height="28" HorizontalAlignment="Right" Width="180">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DisplayName}" FontFamily="{Binding Family}" FontSize="13" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <!-- フォント設定をリセット -->
+                                <TextBlock Grid.Row="3" Grid.Column="0"
+                                           Text="" VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"/>
+                                <Button Grid.Row="3" Grid.Column="1"
+                                        Click="ResetFont_Click"
+                                        Content="{x:Static local:Translate.ResetFont}"
+                                        Height="28" HorizontalAlignment="Right" Width="180"/>
 
                                 <!-- YMM4起動時にHubを終了する -->
-                                <TextBlock Grid.Row="2" Grid.Column="0"
+                                <TextBlock Grid.Row="4" Grid.Column="0"
                                            Text="{x:Static local:Translate.ExitHubOnYmm4Start}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="2" Grid.Column="1"
+                                <CheckBox Grid.Row="4" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding CloseOnLaunch}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
                                 <!-- Github以外からのダウンロード時サイトを開く -->
-                                <TextBlock Grid.Row="3" Grid.Column="0"
+                                <TextBlock Grid.Row="5" Grid.Column="0"
                                            Text="{x:Static local:Translate.AutoOpenSiteOnBulkDownload}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="3" Grid.Column="1"
+                                <CheckBox Grid.Row="5" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding AutoOpenSiteOnBulkDownload}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
                                 <!-- フォルダパスを非表示にする -->
-                                <TextBlock Grid.Row="4" Grid.Column="0"
+                                <TextBlock Grid.Row="6" Grid.Column="0"
                                            Text="{x:Static local:Translate.HideExePath}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="4" Grid.Column="1"
+                                <CheckBox Grid.Row="6" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding HideExePath}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
-                                <TextBlock Grid.Row="5" Grid.Column="0"
+                                <TextBlock Grid.Row="7" Grid.Column="0"
                                            Text="{x:Static local:Translate.AlwaysShowInstanceList}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="5" Grid.Column="1"
+                                <CheckBox Grid.Row="7" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding KeepInstancePanelVisible}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
-                                <TextBlock Grid.Row="6" Grid.Column="0"
+                                <TextBlock Grid.Row="8" Grid.Column="0"
                                            Text="{x:Static local:Translate.AlwaysShowPortalMenu}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="6" Grid.Column="1"
+                                <CheckBox Grid.Row="8" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding KeepPortalMenuVisible}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>

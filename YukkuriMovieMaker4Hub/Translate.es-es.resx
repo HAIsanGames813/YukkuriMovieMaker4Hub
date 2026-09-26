@@ -494,4 +494,11 @@
 <data name="LanguageIndonesian" xml:space="preserve"><value>Bahasa Indonesia</value></data>
 <data name="SiteItemCount" xml:space="preserve"><value>{0} ({1})</value></data>
 <data name="Uploader" xml:space="preserve"><value>Subidor</value></data>
+<data name="FontSettings" xml:space="preserve"><value>Fuente</value></data>
+<data name="FontSearchPlaceholder" xml:space="preserve"><value>Buscar fuente...</value></data>
+<data name="ResetFont" xml:space="preserve"><value>Restablecer fuente</value></data>
+<data name="SelectAll" xml:space="preserve"><value>Seleccionar todo</value></data>
+<data name="DeselectAll" xml:space="preserve"><value>Deseleccionar todo</value></data>
+<data name="SelectRange" xml:space="preserve"><value>Seleccionar rango</value></data>
+<data name="CheckSelectedRange" xml:space="preserve"><value>Marcar rango seleccionado</value></data>
 </root>

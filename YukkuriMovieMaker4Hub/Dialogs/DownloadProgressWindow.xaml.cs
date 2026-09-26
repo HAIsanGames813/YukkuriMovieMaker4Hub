@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Windows;
 
 namespace YukkuriMovieMaker4Hub
@@ -18,7 +18,6 @@ namespace YukkuriMovieMaker4Hub
         {
             StatusText.Text = message;
             DownloadProgressBar.Value = progress;
-            CountText.Text = count;
         }
 
         public void AddReadme(string pluginName, string content)
@@ -35,7 +34,19 @@ namespace YukkuriMovieMaker4Hub
                 var item = _readmes[_currentIndex];
                 ReadmeBox.Text = $"【 {item.Name} 】\n\n{item.Content}";
             }
-            ReadmePageText.Text = string.Format(Translate.ReadmePageProgress, _readmes.Count, _currentIndex + 1);
+            if (_readmes.Count > 1)
+            {
+                ReadmePageText.Text = $"{_currentIndex + 1} / {_readmes.Count}";
+                PrevBtn.Visibility = Visibility.Visible;
+                NextBtn.Visibility = Visibility.Visible;
+                ReadmePageText.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                PrevBtn.Visibility = Visibility.Collapsed;
+                NextBtn.Visibility = Visibility.Collapsed;
+                ReadmePageText.Visibility = Visibility.Collapsed;
+            }
         }
 
         private void PrevReadme_Click(object sender, RoutedEventArgs e)
@@ -50,8 +61,8 @@ namespace YukkuriMovieMaker4Hub
 
         public void ShowFinalClose()
         {
-            FinalCloseButton.Visibility = Visibility.Visible;
-            StatusText.Text = Translate.DownloadInProgress;
+            FinalCloseButton.IsEnabled = true;
+            DownloadProgressBar.Value = 100;
         }
 
         private void FinalCloseButton_Click(object sender, RoutedEventArgs e) => this.Close();

@@ -34,5 +34,15 @@ namespace YukkuriMovieMaker4Hub
         public List<string> ExcludeDirectories { get; set; } = new List<string>();
         [JsonPropertyName("ignoreHubUpdateTag")]
         public string? IgnoreHubUpdateTag { get; set; }
+        [JsonPropertyName("windowWidth")]
+        public double? WindowWidth { get; set; }
+        [JsonPropertyName("windowHeight")]
+        public double? WindowHeight { get; set; }
+        [JsonPropertyName("windowLeft")]
+        public double? WindowLeft { get; set; }
+        [JsonPropertyName("windowTop")]
+        public double? WindowTop { get; set; }
+        [JsonPropertyName("windowMaximized")]
+        public bool WindowMaximized { get; set; }
     }
 }
