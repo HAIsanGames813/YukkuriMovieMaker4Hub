@@ -201,47 +201,61 @@ namespace YukkuriMovieMaker4Hub
             SaveAll();
             OnPropertyChanged(nameof(SelectedFontItem));
         }
-        public class ScaleOption
-        {
-            public string DisplayText { get; set; } = string.Empty;
-            public double Scale { get; set; }
-        }
-
-        public ObservableCollection<ScaleOption> UiScaleOptions { get; } = new ObservableCollection<ScaleOption>
-        {
-            new ScaleOption { DisplayText = "75%",  Scale = 0.75 },
-            new ScaleOption { DisplayText = "100%", Scale = 1.0 },
-            new ScaleOption { DisplayText = "125%", Scale = 1.25 },
-            new ScaleOption { DisplayText = "150%", Scale = 1.5 },
-            new ScaleOption { DisplayText = "175%", Scale = 1.75 },
-            new ScaleOption { DisplayText = "200%", Scale = 2.0 },
-        };
-
         public double UiScale
         {
             get => _currentSettings.UiScale <= 0 ? 1.0 : _currentSettings.UiScale;
             set
             {
-                double clamped = Math.Clamp(Math.Round(value, 2), 0.5, 3.0);
+                double clamped = Math.Clamp(Math.Round(value, 2), 0.5, 2.5);
                 if (Math.Abs(_currentSettings.UiScale - clamped) > 0.001)
                 {
                     _currentSettings.UiScale = clamped;
                     OnPropertyChanged(nameof(UiScale));
-                    OnPropertyChanged(nameof(SelectedUiScaleOption));
+                    OnPropertyChanged(nameof(UiScalePercent));
+                    OnPropertyChanged(nameof(UiScaleText));
                     SaveAll();
                 }
             }
         }
 
-        public ScaleOption? SelectedUiScaleOption
+        public double UiScalePercent
         {
-            get => UiScaleOptions.FirstOrDefault(o => Math.Abs(o.Scale - UiScale) < 0.02)
-                ?? UiScaleOptions.FirstOrDefault(o => Math.Abs(o.Scale - 1.0) < 0.02);
+            get => Math.Round(UiScale * 100);
             set
             {
-                if (value != null)
+                double clamped = Math.Clamp(Math.Round(value), 50, 250);
+                UiScale = clamped / 100.0;
+            }
+        }
+
+        private string? _tempUiScaleText;
+        public string UiScaleText
+        {
+            get => _tempUiScaleText ?? $"{Math.Round(UiScale * 100)}";
+            set
+            {
+                _tempUiScaleText = null;
+                if (double.TryParse(value.Replace("%", "").Trim(), out double parsed))
                 {
-                    UiScale = value.Scale;
+                    double clamped = Math.Clamp(Math.Round(parsed), 50, 250);
+                    UiScale = clamped / 100.0;
+                }
+                else
+                {
+                    OnPropertyChanged(nameof(UiScaleText));
+                }
+            }
+        }
+
+        private void UiScaleTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tb)
+                {
+                    var binding = BindingOperations.GetBindingExpression(tb, TextBox.TextProperty);
+                    binding?.UpdateSource();
+                    Keyboard.ClearFocus();
                 }
             }
         }
@@ -257,7 +271,7 @@ namespace YukkuriMovieMaker4Hub
             {
                 e.Handled = true;
                 double delta = e.Delta > 0 ? 0.05 : -0.05;
-                UiScale = Math.Clamp(Math.Round(UiScale + delta, 2), 0.7, 2.5);
+                UiScale = Math.Clamp(Math.Round(UiScale + delta, 2), 0.5, 2.5);
             }
         }
 
