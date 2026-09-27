@@ -503,4 +503,100 @@
 <data name="CheckSelectedRange" xml:space="preserve"><value>勾选选中范围</value></data>
 <data name="UiScale" xml:space="preserve"><value>界面缩放</value></data>
 <data name="ResetUiScale" xml:space="preserve"><value>重置缩放</value></data>
+<data name="CategoryStandard" xml:space="preserve"><value>标准</value></data>
+<data name="CategoryPlugin" xml:space="preserve"><value>插件</value></data>
+<data name="SettingPluginFormat" xml:space="preserve"><value>插件设置 ({0})</value></data>
+<data name="SettingColHeaderDesc" xml:space="preserve"><value>设置内容 / 含义</value></data>
+<data name="SettingColHeaderFile" xml:space="preserve"><value>JSON 文件名</value></data>
+<data name="SettingColHeaderType" xml:space="preserve"><value>类型</value></data>
+<data name="SettingDesc_Controls_BrushTypeComboBox" xml:space="preserve"><value>笔刷类型与收藏设置</value></data>
+<data name="SettingDesc_Controls_ControlSettings" xml:space="preserve"><value>时间控制曲线编辑器模板</value></data>
+<data name="SettingDesc_KanjiToYomi_Core" xml:space="preserve"><value>发音转换引擎</value></data>
+<data name="SettingDesc_KanjiToYomi_UserDictionary" xml:space="preserve"><value>用户词典</value></data>
+<data name="SettingDesc_Plugin_Community_Shape_Pen" xml:space="preserve"><value>画笔功能设置</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Gemini" xml:space="preserve"><value>AI文本生成设置 (Gemini)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Grok" xml:space="preserve"><value>AI文本生成设置 (Grok)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Others" xml:space="preserve"><value>AI文本生成设置 (其他)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Browser" xml:space="preserve"><value>浏览器设置</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Explorer" xml:space="preserve"><value>资源管理器书签设置</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Notepad" xml:space="preserve"><value>记事本设置</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_PluginPortal" xml:space="preserve"><value>插件门户</value></data>
+<data name="SettingDesc_Plugin_Community_Transcription_Whisper" xml:space="preserve"><value>Whisper语音转录设置</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_AivisCloudAPI" xml:space="preserve"><value>语音合成设置 (AivisSpeech)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_ElevenLabs" xml:space="preserve"><value>语音合成设置 (ElevenLabs)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GeminiTTS" xml:space="preserve"><value>语音合成设置 (Gemini TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_Kotodama" xml:space="preserve"><value>语音合成设置 (Kotodama)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_LivetoonTTS" xml:space="preserve"><value>语音合成设置 (Livetoon TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_VoiSonaTalk" xml:space="preserve"><value>语音合成设置 (VoiSonaTalk)</value></data>
+<data name="SettingDesc_Plugin_FileSource_FFmpeg" xml:space="preserve"><value>FFmpeg输出模板</value></data>
+<data name="SettingDesc_Plugin_FileWriter_MediaFoundation" xml:space="preserve"><value>MFVideo导出设置</value></data>
+<data name="SettingDesc_Plugin_FileWriter_PngWav" xml:space="preserve"><value>连番PNG+WAV输出设置</value></data>
+<data name="SettingDesc_Plugin_PluginLoader" xml:space="preserve"><value>插件信息显示</value></data>
+<data name="SettingDesc_Plugin_Tachie_AnimationTachie" xml:space="preserve"><value>动态立绘部件列表宽度</value></data>
+<data name="SettingDesc_Plugin_Tachie_Psd" xml:space="preserve"><value>PSD立绘部件列表宽度</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_API" xml:space="preserve"><value>AI文本生成设置 (令牌)</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_Chat" xml:space="preserve"><value>AI文本生成设置 (ChatGPT)</value></data>
+<data name="SettingDesc_Settings_AIVOICE" xml:space="preserve"><value>语音合成设置 (AIVOICE)</value></data>
+<data name="SettingDesc_Settings_AmazonPolly" xml:space="preserve"><value>语音合成设置 (Amazon Polly)</value></data>
+<data name="SettingDesc_Settings_AqSettings" xml:space="preserve"><value>语音合成设置 (AquesTalk)</value></data>
+<data name="SettingDesc_Settings_CeVIOSettings" xml:space="preserve"><value>语音合成设置 (CeVOICE)</value></data>
+<data name="SettingDesc_Settings_CharacterEditorView" xml:space="preserve"><value>角色设置列表宽度</value></data>
+<data name="SettingDesc_Settings_CharacterSettings" xml:space="preserve"><value>角色设置</value></data>
+<data name="SettingDesc_Settings_CoeFont" xml:space="preserve"><value>语音合成设置 (CoeFont)</value></data>
+<data name="SettingDesc_Settings_COEIROINK2" xml:space="preserve"><value>语音合成设置 (COEIROINK2)</value></data>
+<data name="SettingDesc_Settings_ColorSettings" xml:space="preserve"><value>调色板设置</value></data>
+<data name="SettingDesc_Settings_CommandSettings" xml:space="preserve"><value>快捷键设置</value></data>
+<data name="SettingDesc_Settings_CommandSettingsViewProvider" xml:space="preserve"><value>快捷键界面设置</value></data>
+<data name="SettingDesc_Settings_DeveloperMode" xml:space="preserve"><value>开发者模式</value></data>
+<data name="SettingDesc_Settings_DeveloperModeSettingsProvider" xml:space="preserve"><value>开发者模式界面设置</value></data>
+<data name="SettingDesc_Settings_EffectEditor" xml:space="preserve"><value>效果视图设置</value></data>
+<data name="SettingDesc_Settings_EffectSettings" xml:space="preserve"><value>项目默认设置</value></data>
+<data name="SettingDesc_Settings_FileSettings" xml:space="preserve"><value>文件设置</value></data>
+<data name="SettingDesc_Settings_FontSettings" xml:space="preserve"><value>字体设置</value></data>
+<data name="SettingDesc_Settings_GoogleTTS" xml:space="preserve"><value>语音合成设置 (Google Cloud TTS)</value></data>
+<data name="SettingDesc_Settings_ItemSettings" xml:space="preserve"><value>模板设置</value></data>
+<data name="SettingDesc_Settings_MicrosoftAzureTTS" xml:space="preserve"><value>语音合成设置 (Azure TTS)</value></data>
+<data name="SettingDesc_Settings_OpenAITTS" xml:space="preserve"><value>语音合成设置 (OpenAI TTS)</value></data>
+<data name="SettingDesc_Settings_ResourceDirectory" xml:space="preserve"><value>素材目录设置</value></data>
+<data name="SettingDesc_Settings_SAPI5Voice" xml:space="preserve"><value>语音合成设置 (SAPI5)</value></data>
+<data name="SettingDesc_Settings_SearchSettings" xml:space="preserve"><value>搜索设置</value></data>
+<data name="SettingDesc_Settings_SettingsView" xml:space="preserve"><value>设置界面分类宽度</value></data>
+<data name="SettingDesc_Settings_ShapeSettings" xml:space="preserve"><value>形状收藏设置</value></data>
+<data name="SettingDesc_Settings_TALQu" xml:space="preserve"><value>语音合成设置 (TALQu)</value></data>
+<data name="SettingDesc_Settings_TemplateEditorView" xml:space="preserve"><value>模板编辑器视图设置</value></data>
+<data name="SettingDesc_Settings_TextCompletionService" xml:space="preserve"><value>AI文本生成通用设置</value></data>
+<data name="SettingDesc_Settings_TimelineResource" xml:space="preserve"><value>时间线资源列表</value></data>
+<data name="SettingDesc_Settings_TimelineSettings" xml:space="preserve"><value>时间线设置</value></data>
+<data name="SettingDesc_Settings_TransitionSettings" xml:space="preserve"><value>转场收藏设置</value></data>
+<data name="SettingDesc_Settings_VOICEPEAK" xml:space="preserve"><value>语音合成设置 (VOICEPEAK)</value></data>
+<data name="SettingDesc_Settings_VOICEVOX" xml:space="preserve"><value>语音合成设置 (VOICEVOX)</value></data>
+<data name="SettingDesc_Settings_VolumeAnalyzer" xml:space="preserve"><value>音量分析器视图设置</value></data>
+<data name="SettingDesc_Settings_YMMSettings" xml:space="preserve"><value>UI、处理与窗口布局设置</value></data>
+<data name="SettingDesc_Settings_YomiteProgram" xml:space="preserve"><value>语音合成设置 (Yomite)</value></data>
+<data name="SettingDesc_Transcription_Settings" xml:space="preserve"><value>默认语音转录插件</value></data>
+<data name="SettingDesc_VideoFileWriter_ResourceDirectorySettingsViewProvider" xml:space="preserve"><value>视频导出素材视图</value></data>
+<data name="SettingDesc_VideoFileWriter_Settings" xml:space="preserve"><value>视频导出详细设置</value></data>
+<data name="SettingDesc_VideoFileWriter_YMMSettingsViewProvider" xml:space="preserve"><value>视频导出常规视图</value></data>
+<data name="SettingDesc_Voice_StyleBertVits2" xml:space="preserve"><value>语音合成设置 (Style-Bert-VITS2)</value></data>
+<data name="SettingDesc_Controls_BrushPreset" xml:space="preserve"><value>笔刷预设列表</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_Settings" xml:space="preserve"><value>VST3音频插件设置</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_ScanCache" xml:space="preserve"><value>VST3扫描缓存</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_Settings" xml:space="preserve"><value>OpenFX视频效果设置</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_ScanCache" xml:space="preserve"><value>OpenFX扫描缓存</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_PuppetDeformation" xml:space="preserve"><value>木偶变形编辑器设置</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_VectorFieldWarp" xml:space="preserve"><value>矢量场弯曲显示设置</value></data>
+<data name="SettingDesc_Plugin_Community_FileSource_Audio_MIDI" xml:space="preserve"><value>MIDI音频设置</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_ClaudeCode" xml:space="preserve"><value>AI文本生成设置 (Claude)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_CodexCLI" xml:space="preserve"><value>AI文本生成设置 (Codex)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Recording" xml:space="preserve"><value>录音工具设置</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GrokTTS" xml:space="preserve"><value>语音合成设置 (Grok TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_IrodoriTTS" xml:space="preserve"><value>语音合成设置 (Irodori TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_PiperPlus" xml:space="preserve"><value>语音合成设置 (PiperPlus)</value></data>
+<data name="SettingDesc_Settings_AudioEffectList" xml:space="preserve"><value>音频效果列表顺序设置</value></data>
+<data name="SettingDesc_Settings_CommandLine" xml:space="preserve"><value>命令行语音设置</value></data>
+<data name="SettingDesc_Settings_GradientMeshEditor" xml:space="preserve"><value>渐变网格编辑器视图</value></data>
+<data name="SettingDesc_Settings_ToolSettings" xml:space="preserve"><value>工具列表顺序设置</value></data>
+<data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>视频效果列表顺序设置</value></data>
+<data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>勾选所选项目</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>容器效果标签设置</value></data>
 </root>

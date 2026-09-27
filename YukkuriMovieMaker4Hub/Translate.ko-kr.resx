@@ -503,4 +503,100 @@
 <data name="CheckSelectedRange" xml:space="preserve"><value>선택 범위 체크</value></data>
 <data name="UiScale" xml:space="preserve"><value>UI 배율</value></data>
 <data name="ResetUiScale" xml:space="preserve"><value>배율 초기화</value></data>
+<data name="CategoryStandard" xml:space="preserve"><value>표준</value></data>
+<data name="CategoryPlugin" xml:space="preserve"><value>플러그인</value></data>
+<data name="SettingPluginFormat" xml:space="preserve"><value>플러그인 설정 ({0})</value></data>
+<data name="SettingColHeaderDesc" xml:space="preserve"><value>설정 내용 / 의미</value></data>
+<data name="SettingColHeaderFile" xml:space="preserve"><value>JSON 파일 이름</value></data>
+<data name="SettingColHeaderType" xml:space="preserve"><value>종류</value></data>
+<data name="SettingDesc_Controls_BrushTypeComboBox" xml:space="preserve"><value>브러시 종류 및 즐겨찾기 설정</value></data>
+<data name="SettingDesc_Controls_ControlSettings" xml:space="preserve"><value>시간 제어 곡선 편집기 템플릿</value></data>
+<data name="SettingDesc_KanjiToYomi_Core" xml:space="preserve"><value>발음 변환 엔진</value></data>
+<data name="SettingDesc_KanjiToYomi_UserDictionary" xml:space="preserve"><value>사용자 사전</value></data>
+<data name="SettingDesc_Plugin_Community_Shape_Pen" xml:space="preserve"><value>펜 기능 설정</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Gemini" xml:space="preserve"><value>AI 텍스트 생성 설정 (Gemini)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Grok" xml:space="preserve"><value>AI 텍스트 생성 설정 (Grok)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Others" xml:space="preserve"><value>AI 텍스트 생성 설정 (기타)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Browser" xml:space="preserve"><value>브라우저 설정</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Explorer" xml:space="preserve"><value>파일 탐색기 북마크 설정</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Notepad" xml:space="preserve"><value>메모장 설정</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_PluginPortal" xml:space="preserve"><value>플러그인 포털</value></data>
+<data name="SettingDesc_Plugin_Community_Transcription_Whisper" xml:space="preserve"><value>Whisper 음성 텍스트 변환 설정</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_AivisCloudAPI" xml:space="preserve"><value>음성 합성 설정 (AivisSpeech)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_ElevenLabs" xml:space="preserve"><value>음성 합성 설정 (ElevenLabs)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GeminiTTS" xml:space="preserve"><value>음성 합성 설정 (Gemini TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_Kotodama" xml:space="preserve"><value>음성 합성 설정 (Kotodama)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_LivetoonTTS" xml:space="preserve"><value>음성 합성 설정 (Livetoon TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_VoiSonaTalk" xml:space="preserve"><value>음성 합성 설정 (VoiSonaTalk)</value></data>
+<data name="SettingDesc_Plugin_FileSource_FFmpeg" xml:space="preserve"><value>FFmpeg 출력 템플릿</value></data>
+<data name="SettingDesc_Plugin_FileWriter_MediaFoundation" xml:space="preserve"><value>MFVideo 내보내기 설정</value></data>
+<data name="SettingDesc_Plugin_FileWriter_PngWav" xml:space="preserve"><value>연속 PNG+WAV 출력 설정</value></data>
+<data name="SettingDesc_Plugin_PluginLoader" xml:space="preserve"><value>플러그인 정보 표시</value></data>
+<data name="SettingDesc_Plugin_Tachie_AnimationTachie" xml:space="preserve"><value>애니메이션 스탠딩 파츠 너비</value></data>
+<data name="SettingDesc_Plugin_Tachie_Psd" xml:space="preserve"><value>PSD 스탠딩 파츠 너비</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_API" xml:space="preserve"><value>AI 텍스트 생성 설정 (토큰)</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_Chat" xml:space="preserve"><value>AI 텍스트 생성 설정 (ChatGPT)</value></data>
+<data name="SettingDesc_Settings_AIVOICE" xml:space="preserve"><value>음성 합성 설정 (AIVOICE)</value></data>
+<data name="SettingDesc_Settings_AmazonPolly" xml:space="preserve"><value>음성 합성 설정 (Amazon Polly)</value></data>
+<data name="SettingDesc_Settings_AqSettings" xml:space="preserve"><value>음성 합성 설정 (AquesTalk)</value></data>
+<data name="SettingDesc_Settings_CeVIOSettings" xml:space="preserve"><value>음성 합성 설정 (CeVOICE)</value></data>
+<data name="SettingDesc_Settings_CharacterEditorView" xml:space="preserve"><value>캐릭터 설정 목록 너비</value></data>
+<data name="SettingDesc_Settings_CharacterSettings" xml:space="preserve"><value>캐릭터 설정</value></data>
+<data name="SettingDesc_Settings_CoeFont" xml:space="preserve"><value>음성 합성 설정 (CoeFont)</value></data>
+<data name="SettingDesc_Settings_COEIROINK2" xml:space="preserve"><value>음성 합성 설정 (COEIROINK2)</value></data>
+<data name="SettingDesc_Settings_ColorSettings" xml:space="preserve"><value>색상 팔레트 설정</value></data>
+<data name="SettingDesc_Settings_CommandSettings" xml:space="preserve"><value>단축키 설정</value></data>
+<data name="SettingDesc_Settings_CommandSettingsViewProvider" xml:space="preserve"><value>단축키 화면 설정</value></data>
+<data name="SettingDesc_Settings_DeveloperMode" xml:space="preserve"><value>개발자 모드</value></data>
+<data name="SettingDesc_Settings_DeveloperModeSettingsProvider" xml:space="preserve"><value>개발자 모드 화면 설정</value></data>
+<data name="SettingDesc_Settings_EffectEditor" xml:space="preserve"><value>이펙트 뷰 설정</value></data>
+<data name="SettingDesc_Settings_EffectSettings" xml:space="preserve"><value>항목 기본 설정</value></data>
+<data name="SettingDesc_Settings_FileSettings" xml:space="preserve"><value>파일 설정</value></data>
+<data name="SettingDesc_Settings_FontSettings" xml:space="preserve"><value>폰트 설정</value></data>
+<data name="SettingDesc_Settings_GoogleTTS" xml:space="preserve"><value>음성 합성 설정 (Google Cloud TTS)</value></data>
+<data name="SettingDesc_Settings_ItemSettings" xml:space="preserve"><value>템플릿 설정</value></data>
+<data name="SettingDesc_Settings_MicrosoftAzureTTS" xml:space="preserve"><value>음성 합성 설정 (Azure TTS)</value></data>
+<data name="SettingDesc_Settings_OpenAITTS" xml:space="preserve"><value>음성 합성 설정 (OpenAI TTS)</value></data>
+<data name="SettingDesc_Settings_ResourceDirectory" xml:space="preserve"><value>리소스 디렉터리 설정</value></data>
+<data name="SettingDesc_Settings_SAPI5Voice" xml:space="preserve"><value>음성 합성 설정 (SAPI5)</value></data>
+<data name="SettingDesc_Settings_SearchSettings" xml:space="preserve"><value>검색 설정</value></data>
+<data name="SettingDesc_Settings_SettingsView" xml:space="preserve"><value>설정 화면 범주 너비</value></data>
+<data name="SettingDesc_Settings_ShapeSettings" xml:space="preserve"><value>도형 즐겨찾기 설정</value></data>
+<data name="SettingDesc_Settings_TALQu" xml:space="preserve"><value>음성 합성 설정 (TALQu)</value></data>
+<data name="SettingDesc_Settings_TemplateEditorView" xml:space="preserve"><value>템플릿 편집기 표시 설정</value></data>
+<data name="SettingDesc_Settings_TextCompletionService" xml:space="preserve"><value>AI 텍스트 완성 공통 설정</value></data>
+<data name="SettingDesc_Settings_TimelineResource" xml:space="preserve"><value>타임라인 리소스 등록 목록</value></data>
+<data name="SettingDesc_Settings_TimelineSettings" xml:space="preserve"><value>타임라인 설정</value></data>
+<data name="SettingDesc_Settings_TransitionSettings" xml:space="preserve"><value>트랜지션 즐겨찾기 설정</value></data>
+<data name="SettingDesc_Settings_VOICEPEAK" xml:space="preserve"><value>음性 합성 설정 (VOICEPEAK)</value></data>
+<data name="SettingDesc_Settings_VOICEVOX" xml:space="preserve"><value>음성 합성 설정 (VOICEVOX)</value></data>
+<data name="SettingDesc_Settings_VolumeAnalyzer" xml:space="preserve"><value>볼륨 분석기 화면 설정</value></data>
+<data name="SettingDesc_Settings_YMMSettings" xml:space="preserve"><value>UI, 처리 및 창 배치 설정</value></data>
+<data name="SettingDesc_Settings_YomiteProgram" xml:space="preserve"><value>음성 합성 설정 (Yomite)</value></data>
+<data name="SettingDesc_Transcription_Settings" xml:space="preserve"><value>기본 텍스트 변환 플러그인</value></data>
+<data name="SettingDesc_VideoFileWriter_ResourceDirectorySettingsViewProvider" xml:space="preserve"><value>비디오 내보내기 리소스 화면</value></data>
+<data name="SettingDesc_VideoFileWriter_Settings" xml:space="preserve"><value>비디오 내보내기 상세 설정</value></data>
+<data name="SettingDesc_VideoFileWriter_YMMSettingsViewProvider" xml:space="preserve"><value>비디오 내보내기 일반 화면</value></data>
+<data name="SettingDesc_Voice_StyleBertVits2" xml:space="preserve"><value>음성 합성 설정 (Style-Bert-VITS2)</value></data>
+<data name="SettingDesc_Controls_BrushPreset" xml:space="preserve"><value>브러시 프리셋 목록</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_Settings" xml:space="preserve"><value>VST3 오디오 플러그인 설정</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_ScanCache" xml:space="preserve"><value>VST3 검사 캐시</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_Settings" xml:space="preserve"><value>OpenFX 비디오 이펙트 설정</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_ScanCache" xml:space="preserve"><value>OpenFX 검사 캐시</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_PuppetDeformation" xml:space="preserve"><value>퍼펫 변형 편집기 화면</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_VectorFieldWarp" xml:space="preserve"><value>벡터 필드 워프 화면</value></data>
+<data name="SettingDesc_Plugin_Community_FileSource_Audio_MIDI" xml:space="preserve"><value>MIDI 오디오 설정</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_ClaudeCode" xml:space="preserve"><value>AI 텍스트生成 설정 (Claude)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_CodexCLI" xml:space="preserve"><value>AI 텍스트 생성 설정 (Codex)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Recording" xml:space="preserve"><value>녹음 도구 설정</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GrokTTS" xml:space="preserve"><value>음성 합성 설정 (Grok TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_IrodoriTTS" xml:space="preserve"><value>음성 합성 설정 (Irodori TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_PiperPlus" xml:space="preserve"><value>음성 합성 설정 (PiperPlus)</value></data>
+<data name="SettingDesc_Settings_AudioEffectList" xml:space="preserve"><value>오디오 이펙트 목록 순서 설정</value></data>
+<data name="SettingDesc_Settings_CommandLine" xml:space="preserve"><value>명령줄 음성 설정</value></data>
+<data name="SettingDesc_Settings_GradientMeshEditor" xml:space="preserve"><value>그라데이션 메시 화면</value></data>
+<data name="SettingDesc_Settings_ToolSettings" xml:space="preserve"><value>도구 목록 순서 설정</value></data>
+<data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>비디오 이펙트 목록 순서 설정</value></data>
+<data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>선택된 항목 체크</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>컨테이너 이펙트 탭 설정</value></data>
 </root>

@@ -51,7 +51,7 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Click="SelectAll_Click" Content="{x:Static local:Translate.SelectAll}" Padding="8,3" Margin="0,0,4,0" FontSize="11"/>
                 <Button Click="DeselectAll_Click" Content="{x:Static local:Translate.DeselectAll}" Padding="8,3" Margin="0,0,4,0" FontSize="11"/>
-                <Button Click="CheckSelectedRange_Click" Content="{x:Static local:Translate.CheckSelectedRange}" Padding="8,3" FontSize="11" ToolTip="選択されている項目をチェックします"/>
+                <Button Click="CheckSelectedRange_Click" Content="{x:Static local:Translate.CheckSelectedRange}" Padding="8,3" FontSize="11" ToolTip="{x:Static local:Translate.CheckSelectedRangeTooltip}"/>
             </StackPanel>
             <Grid/>
         </DockPanel>
@@ -73,7 +73,7 @@
                       BorderThickness="0"
                       SelectionMode="Extended">
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="選択" Width="48" CanUserSort="True" SortMemberPath="IsChecked">
+                    <DataGridTemplateColumn Header="{x:Static local:Translate.Select}" Width="48" CanUserSort="True" SortMemberPath="IsChecked">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -83,17 +83,17 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <DataGridTextColumn Header="設定内容 / 意味"
+                    <DataGridTextColumn Header="{x:Static local:Translate.SettingColHeaderDesc}"
                                         Binding="{Binding Description}"
                                         Width="260"
                                         CanUserSort="True"/>
 
-                    <DataGridTextColumn Header="JSONファイル名"
+                    <DataGridTextColumn Header="{x:Static local:Translate.SettingColHeaderFile}"
                                         Binding="{Binding FileName}"
                                         Width="*"
                                         CanUserSort="True"/>
 
-                    <DataGridTextColumn Header="種別"
+                    <DataGridTextColumn Header="{x:Static local:Translate.SettingColHeaderType}"
                                         Binding="{Binding Category}"
                                         Width="90"
                                         CanUserSort="True"/>

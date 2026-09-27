@@ -503,4 +503,100 @@
 <data name="CheckSelectedRange" xml:space="preserve"><value>تحديد النطاق المحدد</value></data>
 <data name="UiScale" xml:space="preserve"><value>مقياس واجهة المستخدم</value></data>
 <data name="ResetUiScale" xml:space="preserve"><value>إعادة تعيين المقياس</value></data>
+<data name="CategoryStandard" xml:space="preserve"><value>قياسي</value></data>
+<data name="CategoryPlugin" xml:space="preserve"><value>إضافة</value></data>
+<data name="SettingPluginFormat" xml:space="preserve"><value>إعدادات الإضافة ({0})</value></data>
+<data name="SettingColHeaderDesc" xml:space="preserve"><value>الإعداد / الوصف</value></data>
+<data name="SettingColHeaderFile" xml:space="preserve"><value>اسم ملف JSON</value></data>
+<data name="SettingColHeaderType" xml:space="preserve"><value>النوع</value></data>
+<data name="SettingDesc_Controls_BrushTypeComboBox" xml:space="preserve"><value>أنواع الفرشاة والمفضلة</value></data>
+<data name="SettingDesc_Controls_ControlSettings" xml:space="preserve"><value>قوالب محرر منحنى التحكم بالوقت</value></data>
+<data name="SettingDesc_KanjiToYomi_Core" xml:space="preserve"><value>محرك تحويل النطق</value></data>
+<data name="SettingDesc_KanjiToYomi_UserDictionary" xml:space="preserve"><value>قاموس المستخدم</value></data>
+<data name="SettingDesc_Plugin_Community_Shape_Pen" xml:space="preserve"><value>إعدادات القلم</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Gemini" xml:space="preserve"><value>توليد نص الذكاء الاصطناعي (Gemini)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Grok" xml:space="preserve"><value>توليد نص الذكاء الاصطناعي (Grok)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Others" xml:space="preserve"><value>توليد نص الذكاء الاصطناعي (أخرى)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Browser" xml:space="preserve"><value>إعدادات المتصفح</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Explorer" xml:space="preserve"><value>إشارات المستكشف المرجعية</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Notepad" xml:space="preserve"><value>إعدادات المفكرة</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_PluginPortal" xml:space="preserve"><value>بوابة الإضافات</value></data>
+<data name="SettingDesc_Plugin_Community_Transcription_Whisper" xml:space="preserve"><value>إعدادات تحويل الصوت Whisper</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_AivisCloudAPI" xml:space="preserve"><value>توليف الصوت (AivisSpeech)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_ElevenLabs" xml:space="preserve"><value>توليف الصوت (ElevenLabs)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GeminiTTS" xml:space="preserve"><value>توليف الصوت (Gemini TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_Kotodama" xml:space="preserve"><value>توليف الصوت (Kotodama)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_LivetoonTTS" xml:space="preserve"><value>توليف الصوت (Livetoon TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_VoiSonaTalk" xml:space="preserve"><value>توليف الصوت (VoiSonaTalk)</value></data>
+<data name="SettingDesc_Plugin_FileSource_FFmpeg" xml:space="preserve"><value>قوالب إخراج FFmpeg</value></data>
+<data name="SettingDesc_Plugin_FileWriter_MediaFoundation" xml:space="preserve"><value>إعدادات تصدير MFVideo</value></data>
+<data name="SettingDesc_Plugin_FileWriter_PngWav" xml:space="preserve"><value>إعدادات تصدير تسلسلي PNG+WAV</value></data>
+<data name="SettingDesc_Plugin_PluginLoader" xml:space="preserve"><value>عرض معلومات الإضافات</value></data>
+<data name="SettingDesc_Plugin_Tachie_AnimationTachie" xml:space="preserve"><value>عرض قائمة أجزاء الشخصية المتحركة</value></data>
+<data name="SettingDesc_Plugin_Tachie_Psd" xml:space="preserve"><value>عرض قائمة أجزاء شخصية PSD</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_API" xml:space="preserve"><value>توليد نص الذكاء الاصطناعي (رمز)</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_Chat" xml:space="preserve"><value>توليد نص الذكاء الاصطناعي (ChatGPT)</value></data>
+<data name="SettingDesc_Settings_AIVOICE" xml:space="preserve"><value>توليف الصوت (AIVOICE)</value></data>
+<data name="SettingDesc_Settings_AmazonPolly" xml:space="preserve"><value>توليف الصوت (Amazon Polly)</value></data>
+<data name="SettingDesc_Settings_AqSettings" xml:space="preserve"><value>توليف الصوت (AquesTalk)</value></data>
+<data name="SettingDesc_Settings_CeVIOSettings" xml:space="preserve"><value>توليف الصوت (CeVOICE)</value></data>
+<data name="SettingDesc_Settings_CharacterEditorView" xml:space="preserve"><value>عرض قائمة الشخصيات</value></data>
+<data name="SettingDesc_Settings_CharacterSettings" xml:space="preserve"><value>إعدادات الشخصيات</value></data>
+<data name="SettingDesc_Settings_CoeFont" xml:space="preserve"><value>توليف الصوت (CoeFont)</value></data>
+<data name="SettingDesc_Settings_COEIROINK2" xml:space="preserve"><value>توليف الصوت (COEIROINK2)</value></data>
+<data name="SettingDesc_Settings_ColorSettings" xml:space="preserve"><value>لوحة الألوان</value></data>
+<data name="SettingDesc_Settings_CommandSettings" xml:space="preserve"><value>مفاتيح الاختصار</value></data>
+<data name="SettingDesc_Settings_CommandSettingsViewProvider" xml:space="preserve"><value>إعدادات عرض الاختصارات</value></data>
+<data name="SettingDesc_Settings_DeveloperMode" xml:space="preserve"><value>وضع المطور</value></data>
+<data name="SettingDesc_Settings_DeveloperModeSettingsProvider" xml:space="preserve"><value>إعدادات عرض وضع المطور</value></data>
+<data name="SettingDesc_Settings_EffectEditor" xml:space="preserve"><value>إعدادات عرض المؤثرات</value></data>
+<data name="SettingDesc_Settings_EffectSettings" xml:space="preserve"><value>الإعدادات الافتراضية للعنصر</value></data>
+<data name="SettingDesc_Settings_FileSettings" xml:space="preserve"><value>إعدادات الملفات</value></data>
+<data name="SettingDesc_Settings_FontSettings" xml:space="preserve"><value>إعدادات الخط</value></data>
+<data name="SettingDesc_Settings_GoogleTTS" xml:space="preserve"><value>توليف الصوت (Google Cloud TTS)</value></data>
+<data name="SettingDesc_Settings_ItemSettings" xml:space="preserve"><value>إعدادات القوالب</value></data>
+<data name="SettingDesc_Settings_MicrosoftAzureTTS" xml:space="preserve"><value>توليف الصوت (Azure TTS)</value></data>
+<data name="SettingDesc_Settings_OpenAITTS" xml:space="preserve"><value>توليف الصوت (OpenAI TTS)</value></data>
+<data name="SettingDesc_Settings_ResourceDirectory" xml:space="preserve"><value>إعدادات مجلد الموارد</value></data>
+<data name="SettingDesc_Settings_SAPI5Voice" xml:space="preserve"><value>توليف الصوت (SAPI5)</value></data>
+<data name="SettingDesc_Settings_SearchSettings" xml:space="preserve"><value>إعدادات البحث</value></data>
+<data name="SettingDesc_Settings_SettingsView" xml:space="preserve"><value>عرض فئة شاشة الإعدادات</value></data>
+<data name="SettingDesc_Settings_ShapeSettings" xml:space="preserve"><value>مفضلة الأشكال</value></data>
+<data name="SettingDesc_Settings_TALQu" xml:space="preserve"><value>توليف الصوت (TALQu)</value></data>
+<data name="SettingDesc_Settings_TemplateEditorView" xml:space="preserve"><value>إعدادات محرر القوالب</value></data>
+<data name="SettingDesc_Settings_TextCompletionService" xml:space="preserve"><value>إعدادات إكمال النص بالذكاء الاصطناعي</value></data>
+<data name="SettingDesc_Settings_TimelineResource" xml:space="preserve"><value>قائمة موارد المخطط الزمني</value></data>
+<data name="SettingDesc_Settings_TimelineSettings" xml:space="preserve"><value>المخطط الزمني</value></data>
+<data name="SettingDesc_Settings_TransitionSettings" xml:space="preserve"><value>مفضلة الانتقالات</value></data>
+<data name="SettingDesc_Settings_VOICEPEAK" xml:space="preserve"><value>توليف الصوت (VOICEPEAK)</value></data>
+<data name="SettingDesc_Settings_VOICEVOX" xml:space="preserve"><value>توليف الصوت (VOICEVOX)</value></data>
+<data name="SettingDesc_Settings_VolumeAnalyzer" xml:space="preserve"><value>محلل الصوت</value></data>
+<data name="SettingDesc_Settings_YMMSettings" xml:space="preserve"><value>واجهة المستخدم والمعالجة وتخطيط النوافذ</value></data>
+<data name="SettingDesc_Settings_YomiteProgram" xml:space="preserve"><value>توليف الصوت (Yomite)</value></data>
+<data name="SettingDesc_Transcription_Settings" xml:space="preserve"><value>إضافة نسخ الصوت الافتراضية</value></data>
+<data name="SettingDesc_VideoFileWriter_ResourceDirectorySettingsViewProvider" xml:space="preserve"><value>عرض موارد مصدّر الفيديو</value></data>
+<data name="SettingDesc_VideoFileWriter_Settings" xml:space="preserve"><value>إعدادات تصدير الفيديو التفصيلية</value></data>
+<data name="SettingDesc_VideoFileWriter_YMMSettingsViewProvider" xml:space="preserve"><value>عرض عام لمصدّر الفيديو</value></data>
+<data name="SettingDesc_Voice_StyleBertVits2" xml:space="preserve"><value>توليف الصوت (Style-Bert-VITS2)</value></data>
+<data name="SettingDesc_Controls_BrushPreset" xml:space="preserve"><value>قائمة إعدادات الفرشاة</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_Settings" xml:space="preserve"><value>إعدادات إضافة VST3 الصوتية</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_ScanCache" xml:space="preserve"><value>ذاكرة التخزين المؤقت لـ VST3</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_Settings" xml:space="preserve"><value>إعدادات مؤثرات OpenFX المرئية</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_ScanCache" xml:space="preserve"><value>ذاكرة التخزين المؤقت لـ OpenFX</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_PuppetDeformation" xml:space="preserve"><value>محرر تشويه الدمية</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_VectorFieldWarp" xml:space="preserve"><value>محرر التواء الحقل المتجهي</value></data>
+<data name="SettingDesc_Plugin_Community_FileSource_Audio_MIDI" xml:space="preserve"><value>إعدادات صوت MIDI</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_ClaudeCode" xml:space="preserve"><value>توليد نص الذكاء الاصطناعي (Claude)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_CodexCLI" xml:space="preserve"><value>توليد نص الذكاء الاصطناعي (Codex)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Recording" xml:space="preserve"><value>أداة تسجيل الصوت</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GrokTTS" xml:space="preserve"><value>توليف الصوت (Grok TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_IrodoriTTS" xml:space="preserve"><value>توليف الصوت (Irodori TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_PiperPlus" xml:space="preserve"><value>توليف الصوت (PiperPlus)</value></data>
+<data name="SettingDesc_Settings_AudioEffectList" xml:space="preserve"><value>ترتيب قائمة المؤثرات الصوتية</value></data>
+<data name="SettingDesc_Settings_CommandLine" xml:space="preserve"><value>أوامر سطر الأوامر الصوتية</value></data>
+<data name="SettingDesc_Settings_GradientMeshEditor" xml:space="preserve"><value>محرر شبكة التدرج</value></data>
+<data name="SettingDesc_Settings_ToolSettings" xml:space="preserve"><value>ترتيب قائمة الأدوات</value></data>
+<data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>ترتيب قائمة المؤثرات المرئية</value></data>
+<data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>تحديد العناصر المحددة</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>إعدادات تبويب تأثير الحاوية</value></data>
 </root>

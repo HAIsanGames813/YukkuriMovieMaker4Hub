@@ -503,4 +503,100 @@
 <data name="CheckSelectedRange" xml:space="preserve"><value>Centang rentang terpilih</value></data>
 <data name="UiScale" xml:space="preserve"><value>Skala UI</value></data>
 <data name="ResetUiScale" xml:space="preserve"><value>Reset skala</value></data>
+<data name="CategoryStandard" xml:space="preserve"><value>Standar</value></data>
+<data name="CategoryPlugin" xml:space="preserve"><value>Plugin</value></data>
+<data name="SettingPluginFormat" xml:space="preserve"><value>Pengaturan plugin ({0})</value></data>
+<data name="SettingColHeaderDesc" xml:space="preserve"><value>Pengaturan / Deskripsi</value></data>
+<data name="SettingColHeaderFile" xml:space="preserve"><value>Nama File JSON</value></data>
+<data name="SettingColHeaderType" xml:space="preserve"><value>Jenis</value></data>
+<data name="SettingDesc_Controls_BrushTypeComboBox" xml:space="preserve"><value>Jenis kuas &amp; favorit</value></data>
+<data name="SettingDesc_Controls_ControlSettings" xml:space="preserve"><value>Templat editor kurva kontrol waktu</value></data>
+<data name="SettingDesc_KanjiToYomi_Core" xml:space="preserve"><value>Mesin konversi pengucapan</value></data>
+<data name="SettingDesc_KanjiToYomi_UserDictionary" xml:space="preserve"><value>Kamus pengguna</value></data>
+<data name="SettingDesc_Plugin_Community_Shape_Pen" xml:space="preserve"><value>Pengaturan alat pena</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Gemini" xml:space="preserve"><value>Generasi teks AI (Gemini)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Grok" xml:space="preserve"><value>Generasi teks AI (Grok)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Others" xml:space="preserve"><value>Generasi teks AI (Lainnya)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Browser" xml:space="preserve"><value>Pengaturan peramban</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Explorer" xml:space="preserve"><value>Bookmark penjelajah file</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Notepad" xml:space="preserve"><value>Pengaturan buku catatan</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_PluginPortal" xml:space="preserve"><value>Portal plugin</value></data>
+<data name="SettingDesc_Plugin_Community_Transcription_Whisper" xml:space="preserve"><value>Pengaturan transkripsi Whisper</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_AivisCloudAPI" xml:space="preserve"><value>Sintesis suara (AivisSpeech)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_ElevenLabs" xml:space="preserve"><value>Sintesis suara (ElevenLabs)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GeminiTTS" xml:space="preserve"><value>Sintesis suara (Gemini TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_Kotodama" xml:space="preserve"><value>Sintesis suara (Kotodama)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_LivetoonTTS" xml:space="preserve"><value>Sintesis suara (Livetoon TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_VoiSonaTalk" xml:space="preserve"><value>Sintesis suara (VoiSonaTalk)</value></data>
+<data name="SettingDesc_Plugin_FileSource_FFmpeg" xml:space="preserve"><value>Templat keluaran FFmpeg</value></data>
+<data name="SettingDesc_Plugin_FileWriter_MediaFoundation" xml:space="preserve"><value>Pengaturan ekspor MFVideo</value></data>
+<data name="SettingDesc_Plugin_FileWriter_PngWav" xml:space="preserve"><value>Pengaturan ekspor sekuensial PNG+WAV</value></data>
+<data name="SettingDesc_Plugin_PluginLoader" xml:space="preserve"><value>Tampilan informasi plugin</value></data>
+<data name="SettingDesc_Plugin_Tachie_AnimationTachie" xml:space="preserve"><value>Lebar daftar bagian gambar animasi</value></data>
+<data name="SettingDesc_Plugin_Tachie_Psd" xml:space="preserve"><value>Lebar daftar bagian gambar PSD</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_API" xml:space="preserve"><value>Generasi teks AI (Token)</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_Chat" xml:space="preserve"><value>Generasi teks AI (ChatGPT)</value></data>
+<data name="SettingDesc_Settings_AIVOICE" xml:space="preserve"><value>Sintesis suara (AIVOICE)</value></data>
+<data name="SettingDesc_Settings_AmazonPolly" xml:space="preserve"><value>Sintesis suara (Amazon Polly)</value></data>
+<data name="SettingDesc_Settings_AqSettings" xml:space="preserve"><value>Sintesis suara (AquesTalk)</value></data>
+<data name="SettingDesc_Settings_CeVIOSettings" xml:space="preserve"><value>Sintesis suara (CeVOICE)</value></data>
+<data name="SettingDesc_Settings_CharacterEditorView" xml:space="preserve"><value>Lebar daftar karakter di editor</value></data>
+<data name="SettingDesc_Settings_CharacterSettings" xml:space="preserve"><value>Pengaturan karakter</value></data>
+<data name="SettingDesc_Settings_CoeFont" xml:space="preserve"><value>Sintesis suara (CoeFont)</value></data>
+<data name="SettingDesc_Settings_COEIROINK2" xml:space="preserve"><value>Sintesis suara (COEIROINK2)</value></data>
+<data name="SettingDesc_Settings_ColorSettings" xml:space="preserve"><value>Pengaturan palet warna</value></data>
+<data name="SettingDesc_Settings_CommandSettings" xml:space="preserve"><value>Pengaturan tombol pintas</value></data>
+<data name="SettingDesc_Settings_CommandSettingsViewProvider" xml:space="preserve"><value>Pengaturan tampilan tombol pintas</value></data>
+<data name="SettingDesc_Settings_DeveloperMode" xml:space="preserve"><value>Mode pengembang</value></data>
+<data name="SettingDesc_Settings_DeveloperModeSettingsProvider" xml:space="preserve"><value>Pengaturan tampilan mode pengembang</value></data>
+<data name="SettingDesc_Settings_EffectEditor" xml:space="preserve"><value>Pengaturan tampilan efek</value></data>
+<data name="SettingDesc_Settings_EffectSettings" xml:space="preserve"><value>Pengaturan default item</value></data>
+<data name="SettingDesc_Settings_FileSettings" xml:space="preserve"><value>Pengaturan file</value></data>
+<data name="SettingDesc_Settings_FontSettings" xml:space="preserve"><value>Pengaturan font</value></data>
+<data name="SettingDesc_Settings_GoogleTTS" xml:space="preserve"><value>Sintesis suara (Google Cloud TTS)</value></data>
+<data name="SettingDesc_Settings_ItemSettings" xml:space="preserve"><value>Pengaturan templat</value></data>
+<data name="SettingDesc_Settings_MicrosoftAzureTTS" xml:space="preserve"><value>Sintesis suara (Azure TTS)</value></data>
+<data name="SettingDesc_Settings_OpenAITTS" xml:space="preserve"><value>Sintesis suara (OpenAI TTS)</value></data>
+<data name="SettingDesc_Settings_ResourceDirectory" xml:space="preserve"><value>Pengaturan direktori sumber daya</value></data>
+<data name="SettingDesc_Settings_SAPI5Voice" xml:space="preserve"><value>Sintesis suara (SAPI5)</value></data>
+<data name="SettingDesc_Settings_SearchSettings" xml:space="preserve"><value>Pengaturan pencarian</value></data>
+<data name="SettingDesc_Settings_SettingsView" xml:space="preserve"><value>Lebar kategori tampilan pengaturan</value></data>
+<data name="SettingDesc_Settings_ShapeSettings" xml:space="preserve"><value>Pengaturan favorit bentuk</value></data>
+<data name="SettingDesc_Settings_TALQu" xml:space="preserve"><value>Sintesis suara (TALQu)</value></data>
+<data name="SettingDesc_Settings_TemplateEditorView" xml:space="preserve"><value>Pengaturan editor templat</value></data>
+<data name="SettingDesc_Settings_TextCompletionService" xml:space="preserve"><value>Pengaturan umum pelengkap teks AI</value></data>
+<data name="SettingDesc_Settings_TimelineResource" xml:space="preserve"><value>Daftar sumber daya garis waktu</value></data>
+<data name="SettingDesc_Settings_TimelineSettings" xml:space="preserve"><value>Pengaturan garis waktu</value></data>
+<data name="SettingDesc_Settings_TransitionSettings" xml:space="preserve"><value>Pengaturan favorit transisi</value></data>
+<data name="SettingDesc_Settings_VOICEPEAK" xml:space="preserve"><value>Sintesis suara (VOICEPEAK)</value></data>
+<data name="SettingDesc_Settings_VOICEVOX" xml:space="preserve"><value>Sintesis suara (VOICEVOX)</value></data>
+<data name="SettingDesc_Settings_VolumeAnalyzer" xml:space="preserve"><value>Pengaturan penganalisis volume</value></data>
+<data name="SettingDesc_Settings_YMMSettings" xml:space="preserve"><value>UI, pemrosesan &amp; tata letak jendela</value></data>
+<data name="SettingDesc_Settings_YomiteProgram" xml:space="preserve"><value>Sintesis suara (Yomite)</value></data>
+<data name="SettingDesc_Transcription_Settings" xml:space="preserve"><value>Plugin transkripsi default</value></data>
+<data name="SettingDesc_VideoFileWriter_ResourceDirectorySettingsViewProvider" xml:space="preserve"><value>Tampilan sumber daya pengekspor video</value></data>
+<data name="SettingDesc_VideoFileWriter_Settings" xml:space="preserve"><value>Pengaturan detail pengekspor video</value></data>
+<data name="SettingDesc_VideoFileWriter_YMMSettingsViewProvider" xml:space="preserve"><value>Tampilan umum pengekspor video</value></data>
+<data name="SettingDesc_Voice_StyleBertVits2" xml:space="preserve"><value>Sintesis suara (Style-Bert-VITS2)</value></data>
+<data name="SettingDesc_Controls_BrushPreset" xml:space="preserve"><value>Daftar preset kuas</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_Settings" xml:space="preserve"><value>Pengaturan plugin audio VST3</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_ScanCache" xml:space="preserve"><value>Cache pemindaian VST3</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_Settings" xml:space="preserve"><value>Pengaturan efek video OpenFX</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_ScanCache" xml:space="preserve"><value>Cache pemindaian OpenFX</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_PuppetDeformation" xml:space="preserve"><value>Editor deformasi boneka</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_VectorFieldWarp" xml:space="preserve"><value>Editor distorsi medan vektor</value></data>
+<data name="SettingDesc_Plugin_Community_FileSource_Audio_MIDI" xml:space="preserve"><value>Pengaturan audio MIDI</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_ClaudeCode" xml:space="preserve"><value>Generasi teks AI (Claude)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_CodexCLI" xml:space="preserve"><value>Generasi teks AI (Codex)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Recording" xml:space="preserve"><value>Alat perekam audio</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GrokTTS" xml:space="preserve"><value>Sintesis suara (Grok TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_IrodoriTTS" xml:space="preserve"><value>Sintesis suara (Irodori TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_PiperPlus" xml:space="preserve"><value>Sintesis suara (PiperPlus)</value></data>
+<data name="SettingDesc_Settings_AudioEffectList" xml:space="preserve"><value>Pengaturan urutan daftar efek audio</value></data>
+<data name="SettingDesc_Settings_CommandLine" xml:space="preserve"><value>Pengaturan suara baris perintah</value></data>
+<data name="SettingDesc_Settings_GradientMeshEditor" xml:space="preserve"><value>Editor jala gradien</value></data>
+<data name="SettingDesc_Settings_ToolSettings" xml:space="preserve"><value>Pengaturan urutan daftar alat</value></data>
+<data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>Pengaturan urutan daftar efek video</value></data>
+<data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>Centang item yang dipilih</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>Pengaturan tab efek wadah</value></data>
 </root>

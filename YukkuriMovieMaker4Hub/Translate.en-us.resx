@@ -503,4 +503,100 @@
 <data name="CheckSelectedRange" xml:space="preserve"><value>Check selected range</value></data>
 <data name="UiScale" xml:space="preserve"><value>UI Scale</value></data>
 <data name="ResetUiScale" xml:space="preserve"><value>Reset scale</value></data>
+<data name="CategoryStandard" xml:space="preserve"><value>Standard</value></data>
+<data name="CategoryPlugin" xml:space="preserve"><value>Plugin</value></data>
+<data name="SettingPluginFormat" xml:space="preserve"><value>Plugin setting ({0})</value></data>
+<data name="SettingColHeaderDesc" xml:space="preserve"><value>Setting / Description</value></data>
+<data name="SettingColHeaderFile" xml:space="preserve"><value>JSON File Name</value></data>
+<data name="SettingColHeaderType" xml:space="preserve"><value>Type</value></data>
+<data name="SettingDesc_Controls_BrushTypeComboBox" xml:space="preserve"><value>Brush types &amp; favorites</value></data>
+<data name="SettingDesc_Controls_ControlSettings" xml:space="preserve"><value>Time control curve editor templates</value></data>
+<data name="SettingDesc_KanjiToYomi_Core" xml:space="preserve"><value>Pronunciation engine</value></data>
+<data name="SettingDesc_KanjiToYomi_UserDictionary" xml:space="preserve"><value>User dictionary</value></data>
+<data name="SettingDesc_Plugin_Community_Shape_Pen" xml:space="preserve"><value>Pen tool settings</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Gemini" xml:space="preserve"><value>AI text generation (Gemini)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Grok" xml:space="preserve"><value>AI text generation (Grok)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_Others" xml:space="preserve"><value>AI text generation (Others)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Browser" xml:space="preserve"><value>Browser settings</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Explorer" xml:space="preserve"><value>Explorer bookmark settings</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Notepad" xml:space="preserve"><value>Notepad settings</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_PluginPortal" xml:space="preserve"><value>Plugin portal</value></data>
+<data name="SettingDesc_Plugin_Community_Transcription_Whisper" xml:space="preserve"><value>Whisper transcription settings</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_AivisCloudAPI" xml:space="preserve"><value>Voice synthesis (AivisSpeech)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_ElevenLabs" xml:space="preserve"><value>Voice synthesis (ElevenLabs)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GeminiTTS" xml:space="preserve"><value>Voice synthesis (Gemini TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_Kotodama" xml:space="preserve"><value>Voice synthesis (Kotodama)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_LivetoonTTS" xml:space="preserve"><value>Voice synthesis (Livetoon TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_VoiSonaTalk" xml:space="preserve"><value>Voice synthesis (VoiSonaTalk)</value></data>
+<data name="SettingDesc_Plugin_FileSource_FFmpeg" xml:space="preserve"><value>FFmpeg output templates</value></data>
+<data name="SettingDesc_Plugin_FileWriter_MediaFoundation" xml:space="preserve"><value>MFVideo export settings</value></data>
+<data name="SettingDesc_Plugin_FileWriter_PngWav" xml:space="preserve"><value>Sequential PNG+WAV export settings</value></data>
+<data name="SettingDesc_Plugin_PluginLoader" xml:space="preserve"><value>Plugin information display</value></data>
+<data name="SettingDesc_Plugin_Tachie_AnimationTachie" xml:space="preserve"><value>Animated standing picture parts width</value></data>
+<data name="SettingDesc_Plugin_Tachie_Psd" xml:space="preserve"><value>PSD standing picture parts width</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_API" xml:space="preserve"><value>AI text generation (Token)</value></data>
+<data name="SettingDesc_Plugin_TextCompletion_OpenAI_Chat" xml:space="preserve"><value>AI text generation (ChatGPT)</value></data>
+<data name="SettingDesc_Settings_AIVOICE" xml:space="preserve"><value>Voice synthesis (AIVOICE)</value></data>
+<data name="SettingDesc_Settings_AmazonPolly" xml:space="preserve"><value>Voice synthesis (Amazon Polly)</value></data>
+<data name="SettingDesc_Settings_AqSettings" xml:space="preserve"><value>Voice synthesis (AquesTalk)</value></data>
+<data name="SettingDesc_Settings_CeVIOSettings" xml:space="preserve"><value>Voice synthesis (CeVOICE)</value></data>
+<data name="SettingDesc_Settings_CharacterEditorView" xml:space="preserve"><value>Character list width in editor</value></data>
+<data name="SettingDesc_Settings_CharacterSettings" xml:space="preserve"><value>Character settings</value></data>
+<data name="SettingDesc_Settings_CoeFont" xml:space="preserve"><value>Voice synthesis (CoeFont)</value></data>
+<data name="SettingDesc_Settings_COEIROINK2" xml:space="preserve"><value>Voice synthesis (COEIROINK2)</value></data>
+<data name="SettingDesc_Settings_ColorSettings" xml:space="preserve"><value>Color palette settings</value></data>
+<data name="SettingDesc_Settings_CommandSettings" xml:space="preserve"><value>Shortcut key settings</value></data>
+<data name="SettingDesc_Settings_CommandSettingsViewProvider" xml:space="preserve"><value>Shortcut key view settings</value></data>
+<data name="SettingDesc_Settings_DeveloperMode" xml:space="preserve"><value>Developer mode</value></data>
+<data name="SettingDesc_Settings_DeveloperModeSettingsProvider" xml:space="preserve"><value>Developer mode view settings</value></data>
+<data name="SettingDesc_Settings_EffectEditor" xml:space="preserve"><value>Effect view settings</value></data>
+<data name="SettingDesc_Settings_EffectSettings" xml:space="preserve"><value>Item default settings</value></data>
+<data name="SettingDesc_Settings_FileSettings" xml:space="preserve"><value>File settings</value></data>
+<data name="SettingDesc_Settings_FontSettings" xml:space="preserve"><value>Font settings</value></data>
+<data name="SettingDesc_Settings_GoogleTTS" xml:space="preserve"><value>Voice synthesis (Google Cloud TTS)</value></data>
+<data name="SettingDesc_Settings_ItemSettings" xml:space="preserve"><value>Template settings</value></data>
+<data name="SettingDesc_Settings_MicrosoftAzureTTS" xml:space="preserve"><value>Voice synthesis (Azure TTS)</value></data>
+<data name="SettingDesc_Settings_OpenAITTS" xml:space="preserve"><value>Voice synthesis (OpenAI TTS)</value></data>
+<data name="SettingDesc_Settings_ResourceDirectory" xml:space="preserve"><value>Resource directory settings</value></data>
+<data name="SettingDesc_Settings_SAPI5Voice" xml:space="preserve"><value>Voice synthesis (SAPI5)</value></data>
+<data name="SettingDesc_Settings_SearchSettings" xml:space="preserve"><value>Search settings</value></data>
+<data name="SettingDesc_Settings_SettingsView" xml:space="preserve"><value>Settings view category width</value></data>
+<data name="SettingDesc_Settings_ShapeSettings" xml:space="preserve"><value>Shape favorites settings</value></data>
+<data name="SettingDesc_Settings_TALQu" xml:space="preserve"><value>Voice synthesis (TALQu)</value></data>
+<data name="SettingDesc_Settings_TemplateEditorView" xml:space="preserve"><value>Template editor view settings</value></data>
+<data name="SettingDesc_Settings_TextCompletionService" xml:space="preserve"><value>AI text completion common settings</value></data>
+<data name="SettingDesc_Settings_TimelineResource" xml:space="preserve"><value>Timeline resource list</value></data>
+<data name="SettingDesc_Settings_TimelineSettings" xml:space="preserve"><value>Timeline settings</value></data>
+<data name="SettingDesc_Settings_TransitionSettings" xml:space="preserve"><value>Transition favorites settings</value></data>
+<data name="SettingDesc_Settings_VOICEPEAK" xml:space="preserve"><value>Voice synthesis (VOICEPEAK)</value></data>
+<data name="SettingDesc_Settings_VOICEVOX" xml:space="preserve"><value>Voice synthesis (VOICEVOX)</value></data>
+<data name="SettingDesc_Settings_VolumeAnalyzer" xml:space="preserve"><value>Volume analyzer view settings</value></data>
+<data name="SettingDesc_Settings_YMMSettings" xml:space="preserve"><value>UI, processing &amp; window layout</value></data>
+<data name="SettingDesc_Settings_YomiteProgram" xml:space="preserve"><value>Voice synthesis (Yomite)</value></data>
+<data name="SettingDesc_Transcription_Settings" xml:space="preserve"><value>Default transcription plugin</value></data>
+<data name="SettingDesc_VideoFileWriter_ResourceDirectorySettingsViewProvider" xml:space="preserve"><value>Video exporter resource view</value></data>
+<data name="SettingDesc_VideoFileWriter_Settings" xml:space="preserve"><value>Video exporter detailed settings</value></data>
+<data name="SettingDesc_VideoFileWriter_YMMSettingsViewProvider" xml:space="preserve"><value>Video exporter general view</value></data>
+<data name="SettingDesc_Voice_StyleBertVits2" xml:space="preserve"><value>Voice synthesis (Style-Bert-VITS2)</value></data>
+<data name="SettingDesc_Controls_BrushPreset" xml:space="preserve"><value>Brush preset list</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_Settings" xml:space="preserve"><value>VST3 audio plugin settings</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Audio_Vst3_ScanCache" xml:space="preserve"><value>VST3 scan cache</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_Settings" xml:space="preserve"><value>OpenFX video effect settings</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_OpenFx_ScanCache" xml:space="preserve"><value>OpenFX scan cache</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_PuppetDeformation" xml:space="preserve"><value>Puppet deformation editor view</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_VectorFieldWarp" xml:space="preserve"><value>Vector field warp view</value></data>
+<data name="SettingDesc_Plugin_Community_FileSource_Audio_MIDI" xml:space="preserve"><value>MIDI audio settings</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_ClaudeCode" xml:space="preserve"><value>AI text generation (Claude)</value></data>
+<data name="SettingDesc_Plugin_Community_TextCompletion_CodexCLI" xml:space="preserve"><value>AI text generation (Codex)</value></data>
+<data name="SettingDesc_Plugin_Community_Tool_Recording" xml:space="preserve"><value>Audio recording tool settings</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_GrokTTS" xml:space="preserve"><value>Voice synthesis (Grok TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_IrodoriTTS" xml:space="preserve"><value>Voice synthesis (Irodori TTS)</value></data>
+<data name="SettingDesc_Plugin_Community_Voice_PiperPlus" xml:space="preserve"><value>Voice synthesis (PiperPlus)</value></data>
+<data name="SettingDesc_Settings_AudioEffectList" xml:space="preserve"><value>Audio effect list order settings</value></data>
+<data name="SettingDesc_Settings_CommandLine" xml:space="preserve"><value>Command line voice settings</value></data>
+<data name="SettingDesc_Settings_GradientMeshEditor" xml:space="preserve"><value>Gradient mesh editor view</value></data>
+<data name="SettingDesc_Settings_ToolSettings" xml:space="preserve"><value>Tool list order settings</value></data>
+<data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>Video effect list order settings</value></data>
+<data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>Check selected items</value></data>
+<data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>Container effect tab settings</value></data>
 </root>
