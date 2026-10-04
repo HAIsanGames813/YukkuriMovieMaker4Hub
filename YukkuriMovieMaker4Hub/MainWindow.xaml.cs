@@ -568,7 +568,7 @@ namespace YukkuriMovieMaker4Hub
             RefreshRecentProjects();
             _ = CheckYmmUpdates();
             _ = CheckForHubUpdateAsync();
-            _ = LoadOnlinePlugins();
+            _ = LoadOnlinePlugins(forceRefresh: true);
 
             // 起動中インスタンスのポーリングタイマー（2秒間隔）
             var runningTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
@@ -1248,9 +1248,22 @@ namespace YukkuriMovieMaker4Hub
             }
         }
 
-        private async Task LoadOnlinePlugins()
+        private bool _isPortalLoading = false;
+
+        private async Task LoadOnlinePlugins(bool forceRefresh = false)
         {
-            if (OnlinePlugins.Count > 0) return;
+            if (!forceRefresh && OnlinePlugins.Count > 0) return;
+            if (_isPortalLoading) return;
+            _isPortalLoading = true;
+            PortalIsLoading = true;
+
+            // 強制リフレッシュ時は即座にクリアして「更新中」を見せる
+            if (forceRefresh)
+            {
+                OnlinePlugins.Clear();
+                _allOnlinePlugins = new List<PluginCatalogItem>();
+            }
+
             try
             {
                 var yml = await _http.GetStringAsync("https://manjubox.net/ymm4plugins.yml");
@@ -1382,6 +1395,11 @@ namespace YukkuriMovieMaker4Hub
             catch (Exception ex)
             {
                 MessageBox.Show(Translate.PortalLoadFailed + ex.Message);
+            }
+            finally
+            {
+                _isPortalLoading = false;
+                PortalIsLoading = false;
             }
         }
         private async Task LoadReleaseDetails(PluginCatalogItem plugin)
@@ -2736,7 +2754,7 @@ namespace YukkuriMovieMaker4Hub
             try
             {
                 // プラグインポータルを再読み込み
-                await LoadOnlinePlugins();
+                await LoadOnlinePlugins(forceRefresh: true);
                 RefreshLocalPlugins();
                 MessageBox.Show(Translate.ReloadPortalSuccess);
             }
@@ -3270,6 +3288,13 @@ namespace YukkuriMovieMaker4Hub
             set { _portalFilteredVsTotalText = value; OnPropertyChanged(nameof(PortalFilteredVsTotalText)); }
         }
 
+        private bool _portalIsLoading = false;
+        public bool PortalIsLoading
+        {
+            get => _portalIsLoading;
+            set { _portalIsLoading = value; OnPropertyChanged(nameof(PortalIsLoading)); }
+        }
+
 
         private int _portalSortFieldIndex = 0; // 0:公開日, 1:更新日, 2:名前, 3:作者, 4:カテゴリ, 5:価格, 6:配布元
         public int PortalSortFieldIndex { get => _portalSortFieldIndex; set { _portalSortFieldIndex = value; OnPropertyChanged(nameof(PortalSortFieldIndex)); ApplyOnlinePluginFilter(); } }
@@ -3476,7 +3501,7 @@ namespace YukkuriMovieMaker4Hub
         public ObservableCollection<PluginSiteFilterItem> PluginSiteFilters { get; set; } = new ObservableCollection<PluginSiteFilterItem>();
 
         private void PortalSearch_Click(object sender, RoutedEventArgs e) => ApplyOnlinePluginFilter();
-        private void PortalRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadOnlinePlugins();
+        private void PortalRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadOnlinePlugins(forceRefresh: true);
 
         private void PluginSiteFilter_Click(object sender, RoutedEventArgs e) => ApplyOnlinePluginFilter();
         private void PortalInstallFilter_Changed(object sender, SelectionChangedEventArgs e) => ApplyOnlinePluginFilter();

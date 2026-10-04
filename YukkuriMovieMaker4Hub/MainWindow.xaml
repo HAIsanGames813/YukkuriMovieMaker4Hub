@@ -1144,6 +1144,45 @@
                                     </ItemsControl>
                                 </ScrollViewer>
 
+                                <!-- 読み込み中オーバーレイ -->
+                                <Grid Grid.Row="0" Panel.ZIndex="10"
+                                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding PortalIsLoading}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Rectangle Fill="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" Opacity="0.75"/>
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+                                        <Path Width="20" Height="20" Stretch="Uniform" Margin="0,0,10,0"
+                                              Fill="{DynamicResource TextBrush}"
+                                              Data="M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z">
+                                            <Path.RenderTransform>
+                                                <RotateTransform x:Name="LoadingSpinTransform" CenterX="10" CenterY="10"/>
+                                            </Path.RenderTransform>
+                                            <Path.Triggers>
+                                                <EventTrigger RoutedEvent="Loaded">
+                                                    <BeginStoryboard>
+                                                        <Storyboard RepeatBehavior="Forever">
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="LoadingSpinTransform"
+                                                                Storyboard.TargetProperty="Angle"
+                                                                From="0" To="360" Duration="0:0:1"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                            </Path.Triggers>
+                                        </Path>
+                                        <TextBlock Text="{x:Static local:Translate.Loading}"
+                                                   VerticalAlignment="Center" FontSize="14"/>
+                                    </StackPanel>
+                                </Grid>
+
                                 <!-- ページネーション -->
                                 <Border Grid.Row="1"
                                         Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
