@@ -245,6 +245,7 @@
 <data name="BulkDownloadSelectInstance" xml:space="preserve"><value>Please select the target instance.</value></data>
 <data name="VersionDownloadTooltip" xml:space="preserve"><value>Download this version directly</value></data>
 <data name="DownloadInProgress" xml:space="preserve"><value>Process complete. Check the Readme and click 'Close'.</value></data>
+<data name="DownloadCompleted" xml:space="preserve"><value>Complete</value></data>
 <data name="AddInstanceTitle" xml:space="preserve"><value>Add Instance</value></data>
 <data name="SelectAddMethod" xml:space="preserve"><value>Select how to add</value></data>
 <data name="NewDownload" xml:space="preserve"><value>New Download</value></data>

@@ -1483,14 +1483,19 @@ namespace YukkuriMovieMaker4Hub
                         {
                             var assetName = asset.GetProperty("name").GetString() ?? "";
                             var lower = assetName.ToLower();
-                            if (lower.EndsWith(".ymme") || lower.EndsWith(".zip") || lower.EndsWith(".dll"))
+                            var downloadUrl = asset.TryGetProperty("browser_download_url", out var downloadUrlProperty)
+                                ? downloadUrlProperty.GetString() ?? ""
+                                : "";
+                            if ((lower.EndsWith(".ymme") || lower.EndsWith(".zip") || lower.EndsWith(".dll"))
+                                && Uri.TryCreate(downloadUrl, UriKind.Absolute, out var downloadUri)
+                                && (downloadUri.Scheme == Uri.UriSchemeHttp || downloadUri.Scheme == Uri.UriSchemeHttps))
                             {
                                 detail = new GitHubReleaseDetail
                                 {
                                     TagName = tagName,
                                     PublishedAt = publishedAt,
                                     Prerelease = isPrerelease,
-                                    BrowserDownloadUrl = asset.GetProperty("browser_download_url").GetString() ?? "",
+                                    BrowserDownloadUrl = downloadUrl,
                                     FileName = assetName
                                 };
                                 break; // 最初の対応アセットで確定
@@ -1750,6 +1755,16 @@ namespace YukkuriMovieMaker4Hub
             }
 
             // ファイル拡張子チェック：.ymme, .zip, .dllのみダウンロード
+            if (!Uri.TryCreate(release.BrowserDownloadUrl, UriKind.Absolute, out var downloadUri)
+                || (downloadUri.Scheme != Uri.UriSchemeHttp && downloadUri.Scheme != Uri.UriSchemeHttps))
+            {
+                if (progressWin != null && !isBulk)
+                {
+                    progressWin.UpdateStatus(Translate.ErrorNoDownloadVersion, 100, "");
+                    progressWin.ShowFinalClose();
+                }
+                return;
+            }
             string fileName = release.FileName.ToLower();
             if (!fileName.EndsWith(".ymme") && !fileName.EndsWith(".zip") && !fileName.EndsWith(".dll"))
             {
@@ -3735,10 +3750,12 @@ namespace YukkuriMovieMaker4Hub
 
             var progressWindow = new DownloadProgressWindow { Owner = this };
             progressWindow.Show();
+            progressWindow.UpdateStatus($"{SelectedInstance.Name}/{plugin.Name}", 0, "0/1");
 
             try
             {
                 await ExecuteDownload(plugin, SelectedInstance, progressWindow, false);
+                progressWindow.UpdateStatus($"{SelectedInstance.Name}/{plugin.Name}", 100, "1/1", completed: true);
                 RefreshLocalPlugins();
                 ApplyOnlinePluginFilter();
             }
@@ -3784,8 +3801,8 @@ namespace YukkuriMovieMaker4Hub
                 foreach (var plugin in plugins)
                 {
                     currentTask++;
-                    string statusMsg = $"[{currentTask}/{totalTasks}] {instance.Name}/{plugin.Name}";
-                    progressWin.UpdateStatus(statusMsg, ((double)(currentTask - 1) / totalTasks) * 100, $"{currentTask} / {totalTasks}");
+                    string statusMsg = $"{instance.Name}/{plugin.Name}";
+                    progressWin.UpdateStatus(statusMsg, ((double)(currentTask - 1) / totalTasks) * 100, $"{currentTask}/{totalTasks}");
 
                     try
                     {
@@ -3816,7 +3833,7 @@ namespace YukkuriMovieMaker4Hub
                         progressWin.AddReadme(plugin.Name, $"[{instance.Name}]\r\n\r\n{Translate.LoadError}{ex.Message}");
                     }
 
-                    progressWin.UpdateStatus(statusMsg, ((double)currentTask / totalTasks) * 100, $"{currentTask} / {totalTasks}");
+                    progressWin.UpdateStatus(statusMsg, ((double)currentTask / totalTasks) * 100, $"{currentTask}/{totalTasks}");
                 }
             }
 

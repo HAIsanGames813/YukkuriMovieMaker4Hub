@@ -102,8 +102,10 @@ namespace YukkuriMovieMaker4Hub
                 if (Releases == null || Releases.Count == 0) return false;
                 return Releases.Any(r =>
                 {
-                    var fn = r.FileName.ToLower();
-                    return fn.EndsWith(".ymme") || fn.EndsWith(".zip") || fn.EndsWith(".dll");
+                    var fn = r.FileName.ToLowerInvariant();
+                    return (fn.EndsWith(".ymme") || fn.EndsWith(".zip") || fn.EndsWith(".dll"))
+                        && Uri.TryCreate(r.BrowserDownloadUrl, UriKind.Absolute, out var uri)
+                        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
                 });
             }
         }
@@ -138,8 +140,10 @@ namespace YukkuriMovieMaker4Hub
                 if (!IsAssetDownloadable) return Translate.NoInfo;
                 var best = Releases.FirstOrDefault(r =>
                 {
-                    var fn = r.FileName.ToLower();
-                    return fn.EndsWith(".ymme") || fn.EndsWith(".zip") || fn.EndsWith(".dll");
+                    var fn = r.FileName.ToLowerInvariant();
+                    return (fn.EndsWith(".ymme") || fn.EndsWith(".zip") || fn.EndsWith(".dll"))
+                        && Uri.TryCreate(r.BrowserDownloadUrl, UriKind.Absolute, out var uri)
+                        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
                 });
                 return best?.TagName ?? Releases[0].TagName;
             }

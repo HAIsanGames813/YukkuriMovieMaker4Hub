@@ -245,6 +245,7 @@
 <data name="BulkDownloadSelectInstance" xml:space="preserve"><value>الرجاء اختيار المثيل الهدف.</value></data>
 <data name="VersionDownloadTooltip" xml:space="preserve"><value>تنزيل هذا الإصدار مباشرة</value></data>
 <data name="DownloadInProgress" xml:space="preserve"><value>اكتملت العملية. راجع ملف Readme واضغط 'إغلاق'.</value></data>
+<data name="DownloadCompleted" xml:space="preserve"><value>مكتمل</value></data>
 <data name="AddInstanceTitle" xml:space="preserve"><value>إضافة نسخة</value></data>
 <data name="SelectAddMethod" xml:space="preserve"><value>اختر طريقة الإضافة</value></data>
 <data name="NewDownload" xml:space="preserve"><value>تنزيل جديد</value></data>

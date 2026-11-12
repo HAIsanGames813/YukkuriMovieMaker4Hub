@@ -245,6 +245,7 @@
 <data name="BulkDownloadSelectInstance" xml:space="preserve"><value>インストール先のインスタンスを選択してください。</value></data>
 <data name="VersionDownloadTooltip" xml:space="preserve"><value>このバージョンを直接ダウンロード</value></data>
 <data name="DownloadInProgress" xml:space="preserve"><value>処理が完了しました。Readmeを確認して「完了」を押してください。</value></data>
+<data name="DownloadCompleted" xml:space="preserve"><value>完了</value></data>
 <data name="AddInstanceTitle" xml:space="preserve"><value>インスタンスを追加</value></data>
 <data name="SelectAddMethod" xml:space="preserve"><value>追加方法を選択してください</value></data>
 <data name="NewDownload" xml:space="preserve"><value>新規ダウンロード</value></data>

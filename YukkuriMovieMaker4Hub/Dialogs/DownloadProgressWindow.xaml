@@ -30,7 +30,7 @@
         </Grid.RowDefinitions>
 
         <!-- 1. ステータス表示 [3/50] 編集用/図形貼り付け -->
-        <TextBlock x:Name="StatusText" Text="[0/0] 準備中"
+        <TextBlock x:Name="StatusText" Text="{x:Static local:Translate.Preparing}"
                    FontSize="13" Margin="0,0,0,6" TextTrimming="CharacterEllipsis"/>
 
         <!-- 2. プログレスバー（緑色） -->

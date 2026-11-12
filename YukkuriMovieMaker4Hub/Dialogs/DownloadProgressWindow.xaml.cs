@@ -7,6 +7,8 @@ namespace YukkuriMovieMaker4Hub
     {
         private List<(string Name, string Content)> _readmes = new List<(string, string)>();
         private int _currentIndex = -1;
+        private string _statusMessage = string.Empty;
+        private string _countText = string.Empty;
 
         public DownloadProgressWindow()
         {
@@ -14,10 +16,21 @@ namespace YukkuriMovieMaker4Hub
             ThemeHelper.Sync(this);
         }
 
-        public void UpdateStatus(string message, double progress, string count)
+        public void UpdateStatus(string message, double progress, string count, bool completed = false)
         {
-            StatusText.Text = message;
+            _statusMessage = message;
+            _countText = count;
+            RenderStatus(completed);
             DownloadProgressBar.Value = progress;
+        }
+
+        private void RenderStatus(bool completed)
+        {
+            var prefix = string.IsNullOrWhiteSpace(_countText) ? string.Empty : $"[{_countText}] ";
+            var suffix = completed && !string.IsNullOrWhiteSpace(_countText)
+                ? $"  {Translate.DownloadCompleted}"
+                : string.Empty;
+            StatusText.Text = $"{prefix}{_statusMessage}{suffix}";
         }
 
         public void AddReadme(string pluginName, string content)
@@ -62,6 +75,7 @@ namespace YukkuriMovieMaker4Hub
         public void ShowFinalClose()
         {
             FinalCloseButton.IsEnabled = true;
+            RenderStatus(completed: true);
             DownloadProgressBar.Value = 100;
         }
 

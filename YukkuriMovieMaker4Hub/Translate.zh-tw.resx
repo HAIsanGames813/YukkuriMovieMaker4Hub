@@ -245,6 +245,7 @@
 <data name="BulkDownloadSelectInstance" xml:space="preserve"><value>請選擇安裝目標實例。</value></data>
 <data name="VersionDownloadTooltip" xml:space="preserve"><value>直接下載此版本</value></data>
 <data name="DownloadInProgress" xml:space="preserve"><value>處理完成。請查看Readme並點擊「完成」。</value></data>
+<data name="DownloadCompleted" xml:space="preserve"><value>完成</value></data>
 <data name="AddInstanceTitle" xml:space="preserve"><value>新增實例</value></data>
 <data name="SelectAddMethod" xml:space="preserve"><value>選擇新增方式</value></data>
 <data name="NewDownload" xml:space="preserve"><value>新增下載</value></data>

@@ -186,6 +186,7 @@
 "BulkDownloadSelectInstance","","インストール先のインスタンスを選択してください。","Please select the target instance.","请选择安装目标实例。","請選擇安裝目標實例。","설치 대상 인스턴스를 선택해 주세요.","Por favor seleccione la instancia de destino.","الرجاء اختيار المثيل الهدف.","Silakan pilih instance target."
 "VersionDownloadTooltip","","このバージョンを直接ダウンロード","Download this version directly","直接下载此版本","直接下載此版本","이 버전 직접 다운로드","Descargar esta versión directamente","تنزيل هذا الإصدار مباشرة","Unduh versi ini langsung"
 "DownloadInProgress","","処理が完了しました。Readmeを確認して「完了」を押してください。","Process complete. Check the Readme and click 'Close'.","处理完成。请查看Readme并点击「完成」。","處理完成。請查看Readme並點擊「完成」。","처리가 완료되었습니다. Readme를 확인 후 '완료'를 누르세요.","Proceso completo. Revise el Readme y pulse 'Cerrar'.","اكتملت العملية. راجع ملف Readme واضغط 'إغلاق'.","Proses selesai. Periksa Readme dan tekan 'Tutup'."
+"DownloadCompleted","","完了","Complete","完成","完成","완료","Completado","مكتمل","Selesai"
 "AddInstanceTitle","","インスタンスを追加","Add Instance","添加实例","新增實例","인스턴스 추가","Agregar instancia","إضافة نسخة","Tambah Instans"
 "SelectAddMethod","","追加方法を選択してください","Select how to add","选择添加方式","選擇新增方式","추가 방법 선택","Seleccionar método","اختر طريقة الإضافة","Pilih cara menambah"
 "NewDownload","","新規ダウンロード","New Download","新建下载","新增下載","새로 다운로드","Nueva descarga","تنزيل جديد","Unduhan Baru"

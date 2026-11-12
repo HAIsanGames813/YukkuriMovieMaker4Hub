@@ -245,6 +245,7 @@
 <data name="BulkDownloadSelectInstance" xml:space="preserve"><value>Silakan pilih instance target.</value></data>
 <data name="VersionDownloadTooltip" xml:space="preserve"><value>Unduh versi ini langsung</value></data>
 <data name="DownloadInProgress" xml:space="preserve"><value>Proses selesai. Periksa Readme dan tekan 'Tutup'.</value></data>
+<data name="DownloadCompleted" xml:space="preserve"><value>Selesai</value></data>
 <data name="AddInstanceTitle" xml:space="preserve"><value>Tambah Instans</value></data>
 <data name="SelectAddMethod" xml:space="preserve"><value>Pilih cara menambah</value></data>
 <data name="NewDownload" xml:space="preserve"><value>Unduhan Baru</value></data>
