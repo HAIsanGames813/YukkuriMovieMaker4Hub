@@ -18,6 +18,7 @@ namespace YukkuriMovieMaker4Hub
             "テキスト補完" => Translate.TextCompletion,
             "模様" => Translate.Pattern,
             "文字起こし" => Translate.Transcription,
+            "波形" => Translate.WaveType,
             "その他" => Translate.Others,
             "配布終了" => Translate.EndDistribution,
             _ => internalName

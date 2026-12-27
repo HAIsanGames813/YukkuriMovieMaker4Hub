@@ -3,14 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:YukkuriMovieMaker4Hub"
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        xmlns:controls="clr-namespace:YukkuriMovieMaker4Hub.Controls"
         x:Name="RootWindow"
         Title="{Binding HubTitle}" Height="640" Width="960" MinHeight="420" MinWidth="600"
         FontFamily="{DynamicResource AppFont}"
         WindowStartupLocation="CenterScreen"
         Loaded="MainWindow_Loaded"
         SizeChanged="MainWindow_SizeChanged"
-        Closing="MainWindow_Closing"
-        PreviewMouseWheel="MainWindow_PreviewMouseWheel">
+        Closing="MainWindow_Closing">
     <Window.Resources>
         <local:BooleanToStatusConverter x:Key="BooleanToStatusConverter"/>
         <local:BooleanToColorConverter x:Key="BooleanToColorConverter"/>
@@ -21,27 +21,30 @@
         <local:InverseBoolConverter x:Key="InverseBoolConverter"/>
         <local:MaskedPathConverter x:Key="MaskedPathConverter"/>
 
-        <!-- トグルラッチスタイル: media_1789201246717.png準拠 (OFF: グレー枠線+グレーThumb、ON: 水色枠線+水色40%背景+水色Thumb) -->
+        <!-- トグルラッチスタイル: YMM4 / DynamicAero2 のテーマ色 (SelectionColor2 / ForegroundDisabledColor) に追従 -->
         <Style x:Key="ToggleSwitchStyle" TargetType="CheckBox">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <Grid Width="36" Height="20" Background="Transparent" Cursor="Hand">
+                            <Border x:Name="TrackFill" CornerRadius="10"
+                                    Background="{DynamicResource AccentBrush}"
+                                    Opacity="0"/>
                             <Border x:Name="Track" CornerRadius="10"
                                     BorderThickness="1.5"
-                                    BorderBrush="#B0B0B0"
+                                    BorderBrush="{DynamicResource SubTextBrush}"
                                     Background="Transparent"/>
                             <Ellipse x:Name="Thumb" Width="12" Height="12"
-                                     Fill="#B0B0B0"
+                                     Fill="{DynamicResource SubTextBrush}"
                                      HorizontalAlignment="Left" Margin="3,0,0,0" VerticalAlignment="Center"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="BorderBrush" Value="#0078D4"/>
-                                <Setter TargetName="Track" Property="Background" Value="#660078D4"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="TrackFill" Property="Opacity" Value="0.35"/>
                                 <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="#0078D4"/>
+                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -109,15 +112,7 @@
             </Style.Triggers>
         </Style>
 
-        <!-- テーマカラーブラシ (ApplyTheme() から動的に更新される) -->
-        <SolidColorBrush x:Key="ThemeBrush" Color="#252525"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#333333"/>
-        <SolidColorBrush x:Key="ItemBrush" Color="#444444"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="SubTextBrush" Color="#AAAAAA"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#4CAF50"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#555555"/>
-        <FontFamily x:Key="AppFont">Yu Gothic UI, Segoe UI, sans-serif</FontFamily>
+        <!-- テーマカラーは Application.Current.Resources（DynamicAero2 / YMM4 の色キー）を参照する -->
     </Window.Resources>
 
     <Grid x:Name="RootLayoutGrid">
@@ -183,7 +178,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <TextBlock Text="UP" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="UP" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}"/>
                             </Border>
 
                             <!-- 起動/停止ボタン -->
@@ -369,7 +364,7 @@
                                         </Path.Style>
                                     </Path>
                                     <!-- 更新あり: ダウンロード矢印 -->
-                                    <Path Width="18" Height="18" Stretch="Uniform" Fill="White"
+                                    <Path Width="18" Height="18" Stretch="Uniform" Fill="{DynamicResource AccentTextBrush}"
                                           Data="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z">
                                         <Path.Style>
                                             <Style TargetType="Path">
@@ -530,6 +525,17 @@
                                       Fill="{DynamicResource TextBrush}"/>
                             </Button>
 
+                            <Button Click="UpdateAllPlugins_Click"
+                                    IsEnabled="{Binding HasPortalUpdates}"
+                                    ToolTip="{x:Static local:Translate.UpdateAllTooltip}"
+                                    Height="28" Padding="10,0" Margin="0,0,6,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Margin="0,0,5,0"
+                                          Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"
+                                          Fill="{DynamicResource TextBrush}"/>
+                                    <TextBlock Text="{Binding PortalUpdateAllText}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                             <Button Click="BulkToggle_Click"
                                     Content="{x:Static local:Translate.EnableDisableSelected}"
                                     Height="28" Padding="10,0" Margin="0,0,6,0"/>
@@ -635,6 +641,57 @@
                                             </DataTemplate>
                                         </GridViewColumn.CellTemplate>
                                     </GridViewColumn>
+                                    <GridViewColumn Width="128" Header="{x:Static local:Translate.VersionActionColumn}">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Grid Visibility="{Binding CanManageVersion, Converter={StaticResource BoolToVis}}"
+                                                      HorizontalAlignment="Center">
+                                                    <!-- 更新あり時: 更新ボタン -->
+                                                    <Button Click="UpdateLocalPlugin_Click"
+                                                            Height="22" Padding="8,0"
+                                                            ToolTip="{x:Static local:Translate.VersionDownloadTooltip}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Path Width="11" Height="11" Stretch="Uniform" Margin="0,0,4,0"
+                                                                  Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"
+                                                                  Fill="{DynamicResource TextBrush}"/>
+                                                            <TextBlock Text="{x:Static local:Translate.Update}" VerticalAlignment="Center" FontSize="11" FontWeight="Bold"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <!-- 更新なし時: バージョン変更ボタン -->
+                                                    <Button Click="ChangeLocalPluginVersion_Click"
+                                                            Height="22" Padding="8,0"
+                                                            ToolTip="{x:Static local:Translate.ChangeVersionTooltip}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Path Width="11" Height="11" Stretch="Uniform" Margin="0,0,4,0"
+                                                                  Data="M6,2A3,3 0 0,1 9,5C9,6.28 8.19,7.38 7.06,7.82C7.15,8.09 7.2,8.34 7.2,8.6C7.2,10 5.96,11.2 4.8,11.97V14.03C6.24,14.39 7.2,15.66 7.2,17.2C7.2,19 5.96,20 4.8,20C3.64,20 2,19 2,17.2C2,15.66 2.96,14.39 4.4,14.03V11.97C2.96,11.61 2,10.34 2,8.6C2,6.8 3.64,5.8 4.8,5.8C4.9,5.8 5,5.81 5.1,5.82C5.04,5.55 5,5.28 5,5A3,3 0 0,1 8,2M6,17.2C6,16.36 5.44,15.8 4.8,15.8C4.16,15.8 3.6,16.36 3.6,17.2C3.6,18 4.16,18.6 4.8,18.6C5.44,18.6 6,18 6,17.2M4.8,7.4C4.16,7.4 3.6,8 3.6,8.6C3.6,9.24 4.16,9.8 4.8,9.8C5.44,9.8 6,9.24 6,8.6C6,8 5.44,7.4 4.8,7.4M16.8,5.8C15.64,5.8 14.4,6.8 14.4,8.6C14.4,10.34 15.36,11.61 16.8,11.97V22H18.4V11.97C19.84,11.61 20.8,10.34 20.8,8.6C20.8,6.8 19.16,5.8 17.2,5.8H16.8M18.4,7.4C19.04,7.4 19.6,8 19.6,8.6C19.6,9.24 19.04,9.8 18.4,9.8C17.76,9.8 17.2,9.24 17.2,8.6C17.2,8 17.76,7.4 18.4,7.4Z"
+                                                                  Fill="{DynamicResource TextBrush}"/>
+                                                            <TextBlock Text="{x:Static local:Translate.ChangeVersion}" VerticalAlignment="Center" FontSize="11"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -688,7 +745,7 @@
                                                           Fill="{DynamicResource TextBrush}"/>
                                                 </Button>
                                             </Grid>
-                                            <Button Click="PortalRefresh_Click" Height="28" Padding="8,0">
+                                            <Button Click="PortalRefresh_Click" Height="28" Padding="8,0" Margin="0,0,0,4">
                                                 <StackPanel Orientation="Horizontal">
                                                     <Path Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"
                                                           Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"
@@ -696,14 +753,25 @@
                                                     <TextBlock Text="{x:Static local:Translate.RefreshList}" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
+                                            <Button Click="UpdateAllPlugins_Click"
+                                                    IsEnabled="{Binding HasPortalUpdates}"
+                                                    ToolTip="{x:Static local:Translate.UpdateAllTooltip}"
+                                                    Height="28" Padding="8,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"
+                                                          Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,16.5L6.5,12L7.91,10.59L11,13.67L16.59,8.09L18,9.5L11,16.5Z"
+                                                          Fill="{DynamicResource TextBrush}"/>
+                                                    <TextBlock Text="{Binding PortalUpdateAllText}" VerticalAlignment="Center" FontWeight="Bold"/>
+                                                </StackPanel>
+                                            </Button>
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- 2. 並び替え & 1ページ件数 -->
+                                    <!-- 2. 並び替え -->
                                     <Border Style="{StaticResource SideGroupStyle}">
                                         <StackPanel>
                                             <TextBlock Text="{x:Static local:Translate.SortBy}" FontWeight="Bold" Margin="0,0,0,6"/>
-                                            <Grid Margin="0,0,0,6">
+                                            <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
@@ -728,18 +796,6 @@
                                                           Fill="{DynamicResource TextBrush}"/>
                                                 </Button>
                                             </Grid>
-                                            <TextBlock Text="{x:Static local:Translate.ItemsPerPage}" Margin="0,0,0,2"
-                                                       Foreground="{DynamicResource SubTextBrush}"/>
-                                            <ComboBox x:Name="PageSizeCombo"
-                                                      SelectedIndex="{Binding PortalPageSizeIndex}"
-                                                      SelectionChanged="PortalPageSize_Changed" Height="26">
-                                                <ComboBoxItem Content="5"/>
-                                                <ComboBoxItem Content="10"/>
-                                                <ComboBoxItem Content="20"/>
-                                                <ComboBoxItem Content="50"/>
-                                                <ComboBoxItem Content="100"/>
-                                                <ComboBoxItem Content="{x:Static local:Translate.All}"/>
-                                            </ComboBox>
                                         </StackPanel>
                                     </Border>
 
@@ -915,22 +971,52 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <!-- カードScrollViewer -->
-                                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
-                                              HorizontalScrollBarVisibility="Disabled"
-                                              x:Name="PortalScrollViewer"
-                                              SizeChanged="PortalScrollViewer_SizeChanged">
-                                    <ItemsControl x:Name="PortalCardPanel"
-                                                  ItemsSource="{Binding OnlinePlugins}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel x:Name="PortalWrapPanel"
-                                                           IsItemsHost="True"
-                                                           Orientation="Horizontal"/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
+                                <!-- カード一覧 (行単位仮想化で大量件数でも高速表示) -->
+                                <ListBox Grid.Row="0"
+                                         x:Name="PortalScrollViewer"
+                                         ItemsSource="{Binding PortalCardRows}"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Padding="4"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.CanContentScroll="True"
+                                         VirtualizingPanel.IsVirtualizing="True"
+                                         VirtualizingPanel.VirtualizationMode="Recycling"
+                                         VirtualizingPanel.ScrollUnit="Pixel"
+                                         VirtualizingPanel.CacheLength="1,1"
+                                         VirtualizingPanel.CacheLengthUnit="Page"
+                                         SizeChanged="PortalScrollViewer_SizeChanged">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel Orientation="Vertical"/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Focusable" Value="False"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Margin" Value="0"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <ContentPresenter/>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <ItemsControl ItemsSource="{Binding}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
                                                 <!-- カード本体 -->
                                                 <Border Style="{StaticResource PortalCardStyle}"
                                                         Width="{Binding DataContext.PortalCardWidth, RelativeSource={RelativeSource AncestorType=local:MainWindow}}"
@@ -1139,10 +1225,12 @@
                                                         </Border>
                                                     </Grid>
                                                 </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
 
                                 <!-- 読み込み中オーバーレイ -->
                                 <Grid Grid.Row="0" Panel.ZIndex="10"
@@ -1183,7 +1271,7 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <!-- ページネーション -->
+                                <!-- フッター: 件数表示 & 全選択 -->
                                 <Border Grid.Row="1"
                                         Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
                                         BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
@@ -1198,58 +1286,13 @@
 
                                         <!-- 左: 件数表示 -->
                                         <TextBlock Grid.Column="0" VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource SubTextBrush}">
-                                            <Run Text="{Binding PortalTotalCount}"/>
-                                            <Run Text="{x:Static local:Translate.ItemsOf}"/>
-                                            <Run Text="{Binding PortalDisplayStart}"/>
-                                            <Run Text="-"/>
-                                            <Run Text="{Binding PortalDisplayEnd}"/>
-                                            <Run Text="{x:Static local:Translate.ItemsShown}"/>
-                                        </TextBlock>
+                                                   Foreground="{DynamicResource SubTextBrush}"
+                                                   Text="{Binding PortalFilteredVsTotalText}"/>
 
-                                        <!-- 中: ページネーション -->
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Button Click="PortalFirstPage_Click" Width="28" Height="26"
-                                                    ToolTip="{x:Static local:Translate.FirstPage}" Margin="2,0">
-                                                <Path Width="12" Height="12" Stretch="Uniform"
-                                                      Data="M18.41,16.59L13.82,12L18.41,7.41L17,6L11,12L17,18L18.41,16.59M6,6H8V18H6V6Z"
-                                                      Fill="{DynamicResource TextBrush}"/>
-                                            </Button>
-                                            <Button Click="PortalPrevPage_Click" Width="28" Height="26"
-                                                    ToolTip="{x:Static local:Translate.PreviousPage}" Margin="2,0">
-                                                <Path Width="12" Height="12" Stretch="Uniform"
-                                                      Data="M15.41,16.59L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.59Z"
-                                                      Fill="{DynamicResource TextBrush}"/>
-                                            </Button>
-                                            <TextBlock Text="{x:Static local:Translate.Page}" VerticalAlignment="Center" Margin="4,0,2,0"/>
-                                            <TextBox x:Name="PageNumberBox" Width="40" Height="26"
-                                                     Text="{Binding PortalCurrentPage}"
-                                                     VerticalContentAlignment="Center"
-                                                     TextAlignment="Center"
-                                                     KeyDown="PageNumberBox_KeyDown"/>
-                                            <TextBlock VerticalAlignment="Center" Margin="2,0">
-                                                <Run Text="/"/>
-                                                <Run Text="{Binding PortalTotalPages}"/>
-                                            </TextBlock>
-                                            <Button Click="PortalNextPage_Click" Width="28" Height="26"
-                                                    ToolTip="{x:Static local:Translate.NextPage}" Margin="2,0">
-                                                <Path Width="12" Height="12" Stretch="Uniform"
-                                                      Data="M8.59,16.59L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.59Z"
-                                                      Fill="{DynamicResource TextBrush}"/>
-                                            </Button>
-                                            <Button Click="PortalLastPage_Click" Width="28" Height="26"
-                                                    ToolTip="{x:Static local:Translate.LastPage}" Margin="2,0">
-                                                <Path Width="12" Height="12" Stretch="Uniform"
-                                                      Data="M5.59,7.41L10.18,12L5.59,16.59L7,18L13,12L7,6L5.59,7.41M16,6H18V18H16V6Z"
-                                                      Fill="{DynamicResource TextBrush}"/>
-                                            </Button>
-                                        </StackPanel>
-
-                                        <!-- 右: ページ内全選択 -->
+                                        <!-- 右: 表示中全選択 -->
                                         <Button Grid.Column="2" Click="SelectAllPortalCards_Click"
                                                 Height="26" Padding="8,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{x:Static local:Translate.SelectAllCurrentPage}" FontSize="11"/>
+                                            <TextBlock Text="{x:Static local:Translate.SelectAllVisible}" FontSize="11"/>
                                         </Button>
                                     </Grid>
                                 </Border>
@@ -1271,6 +1314,7 @@
                                     <RowDefinition Height="38"/>
                                     <RowDefinition Height="38"/>
                                     <RowDefinition Height="38"/>
+                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="38"/>
                                     <RowDefinition Height="38"/>
                                     <RowDefinition Height="38"/>
@@ -1285,17 +1329,25 @@
                                     <ColumnDefinition Width="180"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- UI拡大率 (数値直接入力TextBox + %) -->
+                                <!-- UI拡大率 (YMM4スタイル自己完結TextBoxSlider / 相対ドラッグでループ防止) -->
                                 <TextBlock Grid.Row="0" Grid.Column="0"
                                            Text="{x:Static local:Translate.UiScale}" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
-                                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <TextBox Text="{Binding UiScaleText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                                             KeyDown="UiScaleTextBox_KeyDown"
-                                             VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
-                                             Width="70" Height="28" Padding="4,0"/>
-                                    <TextBlock Text="%" VerticalAlignment="Center" Margin="4,0,0,0"/>
-                                </StackPanel>
+                                <controls:Ymm4TextBoxSlider x:Name="UiScaleSlider"
+                                                            Grid.Row="0" Grid.Column="1"
+                                                            Min="50" Max="250"
+                                                            DefaultValue="100"
+                                                            Delta="1"
+                                                            Unit="%"
+                                                            StringFormat="F0"
+                                                            TextBoxWidth="50"
+                                                            AllowCtrlMouseWheel="False"
+                                                            Value="{Binding UiScalePercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                            Width="180" Height="28"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            BeginEdit="UiScaleSlider_BeginEdit"
+                                                            EndEdit="UiScaleSlider_EndEdit"/>
 
                                 <!-- 拡大率をリセット -->
                                 <TextBlock Grid.Row="1" Grid.Column="0"
@@ -1318,23 +1370,43 @@
                                     <ComboBoxItem Content="{x:Static local:Translate.Light}" Tag="{x:Static local:AppTheme.Light}"/>
                                     <ComboBoxItem Content="{x:Static local:Translate.Dark}" Tag="{x:Static local:AppTheme.Dark}"/>
                                     <ComboBoxItem Content="{x:Static local:Translate.Black}" Tag="{x:Static local:AppTheme.Black}"/>
+                                    <ComboBoxItem Content="{x:Static local:Translate.MatchYmm4Theme}" Tag="{x:Static local:AppTheme.Ymm4}"/>
                                 </ComboBox>
 
+                                <!-- リンクするインスタンス（YMM4に合わせる選択時のみ表示） -->
+                                <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Height="38"
+                                      Visibility="{Binding IsYmm4ThemeSelected, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="180"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{x:Static local:Translate.LinkedInstance}"
+                                               ToolTip="{x:Static local:Translate.LinkedInstanceTooltip}"
+                                               VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                    <ComboBox Grid.Column="1"
+                                              ItemsSource="{Binding Instances}"
+                                              SelectedItem="{Binding LinkedThemeInstance}"
+                                              DisplayMemberPath="Name"
+                                              ToolTip="{x:Static local:Translate.LinkedInstanceTooltip}"
+                                              Height="28" HorizontalAlignment="Right" Width="180"/>
+                                </Grid>
+
                                 <!-- 言語設定 -->
-                                <TextBlock Grid.Row="3" Grid.Column="0"
+                                <TextBlock Grid.Row="4" Grid.Column="0"
                                            Text="{x:Static local:Translate.LanguageSettings}" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
-                                <ComboBox Grid.Row="3" Grid.Column="1"
+                                <ComboBox Grid.Row="4" Grid.Column="1"
                                           ItemsSource="{Binding Languages}"
                                           SelectedItem="{Binding SelectedLanguage}"
                                           DisplayMemberPath="Name"
                                           Height="28" HorizontalAlignment="Right" Width="180"/>
 
                                 <!-- フォント設定 (検索可能・フォント別プレビュー) -->
-                                <TextBlock Grid.Row="4" Grid.Column="0"
+                                <TextBlock Grid.Row="5" Grid.Column="0"
                                            Text="{x:Static local:Translate.FontSettings}" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
-                                <ComboBox Grid.Row="4" Grid.Column="1"
+                                <ComboBox Grid.Row="5" Grid.Column="1"
                                           ItemsSource="{Binding FilteredFonts}"
                                           SelectedItem="{Binding SelectedFontItem}"
                                           IsEditable="True"
@@ -1349,51 +1421,51 @@
                                 </ComboBox>
 
                                 <!-- フォント設定をリセット -->
-                                <TextBlock Grid.Row="5" Grid.Column="0"
+                                <TextBlock Grid.Row="6" Grid.Column="0"
                                            Text="" VerticalAlignment="Center"
                                            HorizontalAlignment="Left"/>
-                                <Button Grid.Row="5" Grid.Column="1"
+                                <Button Grid.Row="6" Grid.Column="1"
                                         Click="ResetFont_Click"
                                         Content="{x:Static local:Translate.ResetFont}"
                                         Height="28" HorizontalAlignment="Right" Width="180"/>
 
                                 <!-- YMM4起動時にHubを終了する -->
-                                <TextBlock Grid.Row="6" Grid.Column="0"
+                                <TextBlock Grid.Row="7" Grid.Column="0"
                                            Text="{x:Static local:Translate.ExitHubOnYmm4Start}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="6" Grid.Column="1"
+                                <CheckBox Grid.Row="7" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding CloseOnLaunch}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
                                 <!-- Github以外からのダウンロード時サイトを開く -->
-                                <TextBlock Grid.Row="7" Grid.Column="0"
+                                <TextBlock Grid.Row="8" Grid.Column="0"
                                            Text="{x:Static local:Translate.AutoOpenSiteOnBulkDownload}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="7" Grid.Column="1"
+                                <CheckBox Grid.Row="8" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding AutoOpenSiteOnBulkDownload}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
                                 <!-- フォルダパスを非表示にする -->
-                                <TextBlock Grid.Row="8" Grid.Column="0"
+                                <TextBlock Grid.Row="9" Grid.Column="0"
                                            Text="{x:Static local:Translate.HideExePath}"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="8" Grid.Column="1"
+                                <CheckBox Grid.Row="9" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding HideExePath}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
-                                <TextBlock Grid.Row="9" Grid.Column="0"
+                                <TextBlock Grid.Row="10" Grid.Column="0"
                                            Text="{x:Static local:Translate.AlwaysShowInstanceList}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="9" Grid.Column="1"
+                                <CheckBox Grid.Row="10" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding KeepInstancePanelVisible}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
 
-                                <TextBlock Grid.Row="10" Grid.Column="0"
+                                <TextBlock Grid.Row="11" Grid.Column="0"
                                            Text="{x:Static local:Translate.AlwaysShowPortalMenu}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <CheckBox Grid.Row="10" Grid.Column="1"
+                                <CheckBox Grid.Row="11" Grid.Column="1"
                                           Style="{StaticResource ToggleSwitchStyle}"
                                           IsChecked="{Binding KeepPortalMenuVisible}"
                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
@@ -1502,7 +1574,7 @@
                                                 Height="28" Padding="12,0" Margin="0,0,8,0"/>
                                         <Button Click="ExecuteHubUpdate_Click" Content="{x:Static local:Translate.HubUpdateExecuteTitle}"
                                                 Height="28" Padding="14,0"
-                                                Background="{DynamicResource AccentBrush}" Foreground="White" FontWeight="Bold"/>
+                                                Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -1511,13 +1583,26 @@
                 </TabItem>
             </TabControl>
 
-            <!-- ポータル選択バー（ポータルタブで選択数>0のとき表示） -->
+            <!-- ポータル選択バー（ポータルタブ表示中かつ選択数>0のときのみ表示） -->
             <Border Grid.Row="1" Grid.Column="1"
                     Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
                     BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
                     BorderThickness="0,1,0,0"
-                    Padding="8,4"
-                    Visibility="{Binding PortalSelectionBarVisible, Converter={StaticResource BoolToVis}}">
+                    Padding="8,4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding PortalSelectionBarVisible}" Value="True"/>
+                                    <Condition Binding="{Binding IsPortalTabSelected}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>

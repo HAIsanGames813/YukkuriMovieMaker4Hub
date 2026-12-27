@@ -313,7 +313,7 @@
 <data name="SelectIconTitle" xml:space="preserve"><value>Seleccionar imagen de ícono</value></data>
 <data name="Complete" xml:space="preserve"><value>Completo</value></data>
 <data name="Cancelled" xml:space="preserve"><value>Cancelado</value></data>
-<data name="StartingUp" xml:space="preserve"><value>Memulai</value></data>
+<data name="StartingUp" xml:space="preserve"><value>Iniciando</value></data>
 <data name="ForceKillInstance" xml:space="preserve"><value>Forzar cierre</value></data>
 <data name="RemoveFromQueue" xml:space="preserve"><value>Quitar de la cola</value></data>
 <data name="SelectPluginToRemoveFromQueue" xml:space="preserve"><value>Seleccione el plugin a eliminar</value></data>
@@ -600,4 +600,20 @@
 <data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>Orden de lista de efectos de video</value></data>
 <data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>Marcar elementos seleccionados</value></data>
 <data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>Configuración de pestañas de efectos de contenedor</value></data>
+<data name="UpdateAll" xml:space="preserve"><value>Actualizar todo</value></data>
+<data name="UpdateAllCount" xml:space="preserve"><value>Actualizar todo ({0})</value></data>
+<data name="UpdateAllTooltip" xml:space="preserve"><value>Actualizar todos los plugins disponibles a la última versión</value></data>
+<data name="UpdateAllConfirm" xml:space="preserve"><value>¿Actualizar {0} plugin(s) a la última versión?\n\n{1}</value></data>
+<data name="NoPluginsToUpdate" xml:space="preserve"><value>No hay plugins con actualizaciones disponibles.</value></data>
+<data name="AndMoreItems" xml:space="preserve"><value>…y {0} más</value></data>
+<data name="WaveType" xml:space="preserve"><value>Forma de onda</value></data>
+<data name="SplashAppName" xml:space="preserve"><value>YukkuriMovieMaker4Hub</value></data>
+<data name="FetchingPluginInfo" xml:space="preserve"><value>Obteniendo información de plugins</value></data>
+<data name="FetchingPluginInfoProgress" xml:space="preserve"><value>Obteniendo información de plugins ({0}/{1})</value></data>
+<data name="ChangeVersion" xml:space="preserve"><value>Cambiar versión</value></data>
+<data name="ChangeVersionTooltip" xml:space="preserve"><value>Seleccionar una versión diferente</value></data>
+<data name="VersionActionColumn" xml:space="preserve"><value>Act. / Versión</value></data>
+<data name="MatchYmm4Theme" xml:space="preserve"><value>Igualar a YMM4</value></data>
+<data name="LinkedInstance" xml:space="preserve"><value>Instancia vinculada</value></data>
+<data name="LinkedInstanceTooltip" xml:space="preserve"><value>Aplicar la configuración de tema (incluidos plugins) de la instancia seleccionada</value></data>
 </root>

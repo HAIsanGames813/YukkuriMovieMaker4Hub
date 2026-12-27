@@ -68,7 +68,7 @@
             <StackPanel Grid.Column="2" Orientation="Horizontal">
                 <Button Click="Close_Click" Content="{x:Static local:Translate.Close}" Height="28" Padding="16,0" Margin="0,0,8,0"/>
                 <Button x:Name="UpdateButton" Click="Update_Click" Content="{x:Static local:Translate.UpdateNow}" Height="28" Padding="20,0"
-                        Background="{DynamicResource AccentBrush}" Foreground="White" FontWeight="Bold"/>
+                        Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold"/>
             </StackPanel>
         </Grid>
     </Grid>

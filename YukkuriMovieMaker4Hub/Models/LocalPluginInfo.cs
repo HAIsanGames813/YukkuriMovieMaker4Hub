@@ -53,6 +53,29 @@ namespace YukkuriMovieMaker4Hub
         public bool IsBackup { get; set; } = false;
         public bool HasUpdate { get => _hasUpdate; set { _hasUpdate = value; OnPropertyChanged(nameof(HasUpdate)); } }
 
+        private PluginCatalogItem? _linkedPortalPlugin;
+        public PluginCatalogItem? LinkedPortalPlugin
+        {
+            get => _linkedPortalPlugin;
+            set
+            {
+                _linkedPortalPlugin = value;
+                OnPropertyChanged(nameof(LinkedPortalPlugin));
+            }
+        }
+
+        private bool _canManageVersion;
+        public bool CanManageVersion
+        {
+            get => _canManageVersion;
+            set
+            {
+                if (_canManageVersion == value) return;
+                _canManageVersion = value;
+                OnPropertyChanged(nameof(CanManageVersion));
+            }
+        }
+
         private string _type = string.Empty;
         public string Type { get => _type; set { _type = value; OnPropertyChanged(nameof(Type)); OnPropertyChanged(nameof(DisplayType)); } }
 

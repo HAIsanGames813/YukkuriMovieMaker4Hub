@@ -250,7 +250,7 @@ namespace YukkuriMovieMaker4Hub
         }
 
         // =========================================================
-        // BOOTH 商品説明文 取得
+        // BOOTH 商品説明文・商品情報 完全取得
         // =========================================================
         private async Task LoadBoothDescriptionAsync()
         {
@@ -274,8 +274,14 @@ namespace YukkuriMovieMaker4Hub
 
             try
             {
-                var html = await _http.GetStringAsync(boothUrl);
-                string descriptionHtml = ExtractBoothDescription(html, boothUrl);
+                string jsonUrl = BuildBoothJsonUrl(boothUrl);
+                var htmlTask = _http.GetStringAsync(boothUrl);
+                var jsonTask = TryFetchStringAsync(jsonUrl);
+                await Task.WhenAll((Task)htmlTask, jsonTask);
+
+                string html = htmlTask.Result;
+                string? itemJson = jsonTask.Result;
+                string descriptionHtml = ExtractBoothFullHtml(html, itemJson, boothUrl);
 
                 Dispatcher.Invoke(() =>
                 {
@@ -292,36 +298,315 @@ namespace YukkuriMovieMaker4Hub
             }
         }
 
-        private static string ExtractBoothDescription(string pageHtml, string boothUrl)
+        private static string BuildBoothJsonUrl(string boothUrl)
         {
-            // typography は出品者プロフィールにも使われるため、商品説明専用の要素だけを対象にする。
-            // また説明本文には入れ子の div が含まれるので、最初の </div> で切らず対応する閉じタグまで取得する。
-            string? bodyContent = ExtractBoothElementByClass(
-                pageHtml,
-                "js-item-description",
-                "item-description__content",
-                "js-item-description-content",
-                "item-description");
+            var baseUrl = boothUrl.Split('?', '#')[0].TrimEnd('/');
+            return baseUrl.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? baseUrl : baseUrl + ".json";
+        }
 
-            if (string.IsNullOrWhiteSpace(bodyContent))
+        private static async Task<string?> TryFetchStringAsync(string url)
+        {
+            try
             {
-                // og:description からフォールバック
-                var ogMatch = Regex.Match(pageHtml, @"<meta[^>]*property=""og:description""[^>]*content=""([^""]*)""", RegexOptions.IgnoreCase);
-                if (ogMatch.Success)
+                return await _http.GetStringAsync(url);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static string ExtractBoothFullHtml(string pageHtml, string? itemJson, string boothUrl)
+        {
+            var sb = new StringBuilder();
+            string title = Translate.BoothDescription;
+            string? jsonDescription = null;
+
+            // 1. BOOTH 公式 JSON API (.json) から全メタ情報を構築
+            if (!string.IsNullOrWhiteSpace(itemJson))
+            {
+                try
                 {
-                    bodyContent = $"<p>{System.Web.HttpUtility.HtmlEncode(ogMatch.Groups[1].Value).Replace("\n", "<br/>")}</p>";
+                    using var doc = JsonDocument.Parse(itemJson);
+                    var root = doc.RootElement;
+
+                    if (TryGetJsonString(root, "name", out var name) && !string.IsNullOrWhiteSpace(name))
+                    {
+                        title = name;
+                        sb.AppendLine($"<h1>{System.Web.HttpUtility.HtmlEncode(name)}</h1>");
+                    }
+
+                    // メタ情報テーブル
+                    var metaRows = new List<(string Key, string ValueHtml)>();
+                    if (root.TryGetProperty("shop", out var shop) && shop.ValueKind == JsonValueKind.Object &&
+                        TryGetJsonString(shop, "name", out var shopName) && !string.IsNullOrWhiteSpace(shopName))
+                    {
+                        string shopHtml = TryGetJsonString(shop, "url", out var shopUrl) && !string.IsNullOrWhiteSpace(shopUrl)
+                            ? $"<a href=\"{System.Web.HttpUtility.HtmlAttributeEncode(shopUrl)}\" target=\"_blank\">{System.Web.HttpUtility.HtmlEncode(shopName)}</a>"
+                            : System.Web.HttpUtility.HtmlEncode(shopName);
+                        metaRows.Add((Translate.AuthorColumn, shopHtml));
+                    }
+                    if (TryGetJsonString(root, "price", out var price) && !string.IsNullOrWhiteSpace(price))
+                    {
+                        metaRows.Add((Translate.Price, System.Web.HttpUtility.HtmlEncode(price)));
+                    }
+                    if (root.TryGetProperty("category", out var cat) && cat.ValueKind == JsonValueKind.Object &&
+                        TryGetJsonString(cat, "name", out var catName) && !string.IsNullOrWhiteSpace(catName))
+                    {
+                        metaRows.Add((Translate.Category, System.Web.HttpUtility.HtmlEncode(catName)));
+                    }
+                    if (TryGetJsonString(root, "published_at", out var pubRaw) && DateTime.TryParse(pubRaw, out var pubDt))
+                    {
+                        metaRows.Add((Translate.PublishedAt, pubDt.ToString("yyyy/MM/dd HH:mm")));
+                    }
+                    if (root.TryGetProperty("is_end_of_sale", out var eos) && eos.ValueKind == JsonValueKind.True)
+                    {
+                        metaRows.Add((Translate.Status, System.Web.HttpUtility.HtmlEncode(Translate.EndDistribution)));
+                    }
+                    if (metaRows.Count > 0)
+                    {
+                        sb.AppendLine("<table>");
+                        foreach (var (k, v) in metaRows)
+                            sb.AppendLine($"<tr><th style=\"width:120px; text-align:left;\">{System.Web.HttpUtility.HtmlEncode(k)}</th><td>{v}</td></tr>");
+                        sb.AppendLine("</table>");
+                    }
+
+                    // バリエーション一覧
+                    if (root.TryGetProperty("variations", out var variations) && variations.ValueKind == JsonValueKind.Array && variations.GetArrayLength() > 0)
+                    {
+                        sb.AppendLine($"<h2>{System.Web.HttpUtility.HtmlEncode(Translate.DistributionAssets)}</h2>");
+                        sb.AppendLine("<table>");
+                        foreach (var v in variations.EnumerateArray())
+                        {
+                            string vName = TryGetJsonString(v, "name", out var vn) && !string.IsNullOrWhiteSpace(vn) ? vn : "-";
+                            string vPrice = v.TryGetProperty("price", out var vp) && vp.ValueKind == JsonValueKind.Number
+                                ? $"¥{vp.GetInt32():N0}"
+                                : "-";
+
+                            var fileNotes = new List<string>();
+                            if (v.TryGetProperty("downloadable", out var dl) && dl.ValueKind == JsonValueKind.Object)
+                            {
+                                foreach (var listKey in new[] { "no_musics", "musics" })
+                                {
+                                    if (dl.TryGetProperty(listKey, out var files) && files.ValueKind == JsonValueKind.Array)
+                                    {
+                                        foreach (var f in files.EnumerateArray())
+                                        {
+                                            string fName = TryGetJsonString(f, "name", out var fn) ? fn : "";
+                                            string fSize = TryGetJsonString(f, "file_size", out var fs) ? fs : "";
+                                            if (!string.IsNullOrEmpty(fName))
+                                                fileNotes.Add(string.IsNullOrEmpty(fSize) ? fName : $"{fName} ({fSize})");
+                                        }
+                                    }
+                                }
+                            }
+
+                            string detailCell = fileNotes.Count > 0
+                                ? $"{System.Web.HttpUtility.HtmlEncode(vName)}<br/><small>{System.Web.HttpUtility.HtmlEncode(string.Join(", ", fileNotes))}</small>"
+                                : System.Web.HttpUtility.HtmlEncode(vName);
+                            sb.AppendLine($"<tr><td>{detailCell}</td><td style=\"width:90px; text-align:right; white-space:nowrap;\">{System.Web.HttpUtility.HtmlEncode(vPrice)}</td></tr>");
+                        }
+                        sb.AppendLine("</table>");
+                    }
+
+                    // 冒頭説明文
+                    if (TryGetJsonString(root, "description", out var desc) && !string.IsNullOrWhiteSpace(desc))
+                    {
+                        jsonDescription = desc;
+                        sb.AppendLine($"<p class='booth-description'>{LinkifyPlainText(desc)}</p>");
+                    }
+
+                    // 追加説明（factory_description があれば表示）
+                    if (TryGetJsonString(root, "factory_description", out var factoryDesc) && !string.IsNullOrWhiteSpace(factoryDesc))
+                    {
+                        sb.AppendLine($"<p class='booth-description'>{LinkifyPlainText(factoryDesc)}</p>");
+                    }
+
+                    // HTML 側の見出し付き説明セクション（使い方・動作環境・更新履歴など）を全件取得
+                    string extraSectionsHtml = ExtractBoothExtraSectionsHtml(pageHtml);
+                    if (!string.IsNullOrWhiteSpace(extraSectionsHtml))
+                    {
+                        sb.AppendLine(extraSectionsHtml);
+                    }
+
+                    // 商品画像ギャラリー（適度なサムネイルサイズ・クリックで元画像を表示）
+                    if (root.TryGetProperty("images", out var images) && images.ValueKind == JsonValueKind.Array && images.GetArrayLength() > 0)
+                    {
+                        sb.AppendLine("<hr/>");
+                        sb.AppendLine("<div class='booth-gallery'>");
+                        foreach (var img in images.EnumerateArray())
+                        {
+                            string imgUrl = TryGetJsonString(img, "original", out var orig) && !string.IsNullOrWhiteSpace(orig)
+                                ? orig
+                                : (TryGetJsonString(img, "resized", out var res) ? res : "");
+                            if (string.IsNullOrWhiteSpace(imgUrl)) continue;
+                            string caption = TryGetJsonString(img, "caption", out var cap) ? cap : "";
+                            string encodedUrl = System.Web.HttpUtility.HtmlAttributeEncode(imgUrl);
+                            string encodedCaption = System.Web.HttpUtility.HtmlAttributeEncode(caption);
+                            sb.AppendLine($"<a href=\"{encodedUrl}\" target=\"_blank\" title=\"{encodedCaption}\"><img src=\"{encodedUrl}\" alt=\"{encodedCaption}\" /></a>");
+                        }
+                        sb.AppendLine("</div>");
+                    }
+
+                    // タグ一覧
+                    if (root.TryGetProperty("tags", out var tags) && tags.ValueKind == JsonValueKind.Array && tags.GetArrayLength() > 0)
+                    {
+                        var tagList = new List<string>();
+                        foreach (var t in tags.EnumerateArray())
+                        {
+                            if (TryGetJsonString(t, "name", out var tn) && !string.IsNullOrWhiteSpace(tn))
+                                tagList.Add($"<code>#{System.Web.HttpUtility.HtmlEncode(tn)}</code>");
+                        }
+                        if (tagList.Count > 0)
+                            sb.AppendLine($"<p>{string.Join(" ", tagList)}</p>");
+                    }
+                }
+                catch { }
+            }
+
+            // 2. JSON が取得できなかった／空だった場合の HTML フォールバック
+            if (sb.Length == 0 || (string.IsNullOrWhiteSpace(jsonDescription) && string.IsNullOrWhiteSpace(ExtractBoothExtraSectionsHtml(pageHtml))))
+            {
+                string? bodyContent = ExtractBoothElementByClass(
+                    pageHtml,
+                    "js-item-description",
+                    "item-description__content",
+                    "js-item-description-content",
+                    "item-description",
+                    "description");
+
+                if (string.IsNullOrWhiteSpace(bodyContent))
+                {
+                    var ogMatch = Regex.Match(pageHtml, @"<meta[^>]*property=""og:description""[^>]*content=""([^""]*)""", RegexOptions.IgnoreCase);
+                    if (ogMatch.Success)
+                    {
+                        bodyContent = $"<p class='booth-description'>{LinkifyPlainText(System.Web.HttpUtility.HtmlDecode(ogMatch.Groups[1].Value))}</p>";
+                    }
+                    else
+                    {
+                        bodyContent = $"<p>{System.Web.HttpUtility.HtmlEncode(Translate.BoothDescriptionUnavailable)}</p>";
+                    }
+                }
+
+                sb.AppendLine(bodyContent);
+            }
+
+            string resultHtml = sb.ToString();
+            // BOOTH 内の相対画像URLを絶対URLに補正
+            resultHtml = Regex.Replace(resultHtml, @"src=""(//[^""]+)""", "src=\"https:$1\"", RegexOptions.IgnoreCase);
+            resultHtml = Regex.Replace(resultHtml, @"src=""(/[^""]+)""", "src=\"https://booth.pm$1\"", RegexOptions.IgnoreCase);
+            resultHtml = Regex.Replace(resultHtml, @"<a\s+(?![^>]*\btarget\s*=)", "<a target=\"_blank\" ", RegexOptions.IgnoreCase);
+
+            return GitHubMarkdownRenderer.WrapHtmlDocument(resultHtml, title, preserveLineBreaks: false);
+        }
+
+        private static string ExtractBoothExtraSectionsHtml(string pageHtml)
+        {
+            // BOOTH 最新ページは先頭に空の <div class="description"> があり、後半にモバイル用/デスクトップ用の
+            // 説明セクション (<section class="shop__text"> 等) が入る。全候補を走査して中身のある最初の1つを採用する。
+            var starts = Regex.Matches(
+                pageHtml,
+                @"<div\b[^>]*\bclass\s*=\s*([""'])[^>]*\bdescription\b[^>]*\1[^>]*>",
+                RegexOptions.IgnoreCase);
+
+            foreach (Match start in starts)
+            {
+                string? container = ExtractDivInnerHtmlFromMatch(pageHtml, start);
+                if (string.IsNullOrWhiteSpace(container)) continue;
+                if (!container.Contains("js-autolink", StringComparison.OrdinalIgnoreCase) &&
+                    !container.Contains("shop__text", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var sb = new StringBuilder();
+                var blocks = Regex.Matches(
+                    container,
+                    @"<h[23][^>]*>(?<heading>[\s\S]*?)</h[23]>|<p[^>]*class\s*=\s*(?<q>[""'])[^>]*\bjs-autolink\b[^>]*\k<q>[^>]*>(?<para>[\s\S]*?)</p>",
+                    RegexOptions.IgnoreCase);
+
+                foreach (Match m in blocks)
+                {
+                    if (m.Groups["heading"].Success)
+                    {
+                        string hText = System.Web.HttpUtility.HtmlDecode(Regex.Replace(m.Groups["heading"].Value, "<[^>]+>", "")).Trim();
+                        if (!string.IsNullOrEmpty(hText))
+                            sb.AppendLine($"<h2>{System.Web.HttpUtility.HtmlEncode(hText)}</h2>");
+                    }
+                    else if (m.Groups["para"].Success)
+                    {
+                        string pRaw = m.Groups["para"].Value.Trim();
+                        if (!string.IsNullOrEmpty(pRaw))
+                        {
+                            // WPF WebBrowser (MSHTML) でも確実に改行させるため、改行文字を <br/> に変換
+                            pRaw = pRaw.Replace("\r\n", "\n").Replace("\r", "\n");
+                            pRaw = Regex.Replace(pRaw, @"<br\s*/?>", "\n", RegexOptions.IgnoreCase);
+                            // プレーンテキスト部分のみ URL をリンク化し、既存の <a> 等は保持
+                            pRaw = LinkifyHtmlSegment(pRaw);
+                            pRaw = pRaw.Replace("\n", "<br/>");
+                            sb.AppendLine($"<p>{pRaw}</p>");
+                        }
+                    }
+                }
+
+                if (sb.Length > 0)
+                    return sb.ToString();
+            }
+
+            return string.Empty;
+        }
+
+        private static string LinkifyHtmlSegment(string html)
+        {
+            if (html.Contains("<a ", StringComparison.OrdinalIgnoreCase))
+                return html;
+
+            string decoded = System.Web.HttpUtility.HtmlDecode(Regex.Replace(html, "<[^>]+>", ""));
+            return LinkifyPlainText(decoded);
+        }
+
+        private static string LinkifyPlainText(string text)
+        {
+            string normalized = text.Replace("\r\n", "\n").Replace("\r", "\n");
+            string encoded = System.Web.HttpUtility.HtmlEncode(normalized);
+            string linked = Regex.Replace(
+                encoded,
+                @"https?://[^\s<]+",
+                m => $"<a href=\"{m.Value}\" target=\"_blank\">{m.Value}</a>",
+                RegexOptions.IgnoreCase);
+            return linked.Replace("\n", "<br/>");
+        }
+
+        private static string? ExtractDivInnerHtmlFromMatch(string pageHtml, Match start)
+        {
+            var tags = Regex.Matches(pageHtml.Substring(start.Index), @"</?div\b[^>]*>", RegexOptions.IgnoreCase);
+            int depth = 0;
+            foreach (Match tag in tags)
+            {
+                if (tag.Value.StartsWith("</", StringComparison.Ordinal))
+                {
+                    if (--depth == 0)
+                    {
+                        int contentStart = start.Index + start.Length;
+                        int closingTagIndex = start.Index + tag.Index;
+                        return pageHtml.Substring(contentStart, closingTagIndex - contentStart);
+                    }
                 }
                 else
                 {
-                    bodyContent = $"<p>{System.Web.HttpUtility.HtmlEncode(Translate.BoothDescriptionUnavailable)}</p>";
+                    depth++;
                 }
             }
+            return null;
+        }
 
-            // BOOTH 内の相対画像URLを絶対URLに補正
-            bodyContent = Regex.Replace(bodyContent, @"src=""(//[^""]+)""", "src=\"https:$1\"", RegexOptions.IgnoreCase);
-            bodyContent = Regex.Replace(bodyContent, @"src=""(/[^""]+)""", "src=\"https://booth.pm$1\"", RegexOptions.IgnoreCase);
-
-            return BuildStandardHtml(bodyContent, Translate.BoothDescription, preserveLineBreaks: true);
+        private static bool TryGetJsonString(JsonElement el, string propName, out string value)
+        {
+            value = string.Empty;
+            if (el.ValueKind == JsonValueKind.Object && el.TryGetProperty(propName, out var prop) && prop.ValueKind == JsonValueKind.String)
+            {
+                value = prop.GetString() ?? string.Empty;
+                return true;
+            }
+            return false;
         }
 
         private static string? ExtractBoothElementByClass(string pageHtml, params string[] classNames)
@@ -358,279 +643,12 @@ namespace YukkuriMovieMaker4Hub
         }
 
         // =========================================================
-        // Markdown → HTML レンダラー (GitHub画像補正つき)
+        // Markdown → HTML レンダラー (Markdig / GFM準拠 + GitHub画像補正)
         // =========================================================
         private static string ConvertGitHubMarkdownToHtml(string markdown, string owner, string repo)
         {
             string rawBase = $"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/";
-
-            var sb = new StringBuilder();
-            var lines = markdown.Replace("\r\n", "\n").Split('\n');
-            bool inCodeBlock = false;
-            string codeLang = "";
-            var codeBuffer = new StringBuilder();
-
-            bool inTable = false;
-            var tableBuffer = new StringBuilder();
-
-            foreach (var rawLine in lines)
-            {
-                string line = rawLine;
-
-                // コードブロック (```)
-                if (line.TrimStart().StartsWith("```"))
-                {
-                    if (inCodeBlock)
-                    {
-                        inCodeBlock = false;
-                        sb.AppendLine($"<pre><code>{System.Web.HttpUtility.HtmlEncode(codeBuffer.ToString())}</code></pre>");
-                        codeBuffer.Clear();
-                    }
-                    else
-                    {
-                        inCodeBlock = true;
-                        codeLang = line.TrimStart().Substring(3).Trim();
-                    }
-                    continue;
-                }
-
-                if (inCodeBlock)
-                {
-                    codeBuffer.AppendLine(line);
-                    continue;
-                }
-
-                // 表 (Table: | a | b |)
-                if (line.Trim().StartsWith("|") && line.Trim().EndsWith("|"))
-                {
-                    if (!inTable)
-                    {
-                        inTable = true;
-                        tableBuffer.Clear();
-                        tableBuffer.AppendLine("<table border='1' cellspacing='0' cellpadding='6'>");
-                    }
-
-                    // ヘッダーセパレータ (|---|---|) は無視
-                    if (Regex.IsMatch(line, @"^\|[\s\-:|]+\|$"))
-                    {
-                        continue;
-                    }
-
-                    var cells = line.Trim().Trim('|').Split('|');
-                    tableBuffer.Append("<tr>");
-                    foreach (var cell in cells)
-                    {
-                        string formattedCell = FormatInlineMarkdown(cell.Trim(), rawBase);
-                        tableBuffer.Append($"<td>{formattedCell}</td>");
-                    }
-                    tableBuffer.AppendLine("</tr>");
-                    continue;
-                }
-                else if (inTable)
-                {
-                    inTable = false;
-                    tableBuffer.AppendLine("</table>");
-                    sb.Append(tableBuffer.ToString());
-                }
-
-                string trimmed = line.Trim();
-                if (string.IsNullOrEmpty(trimmed))
-                {
-                    continue;
-                }
-
-                // 見出し
-                if (line.StartsWith("###### "))
-                {
-                    sb.AppendLine($"<h6>{FormatInlineMarkdown(line.Substring(7), rawBase)}</h6>");
-                }
-                else if (line.StartsWith("##### "))
-                {
-                    sb.AppendLine($"<h5>{FormatInlineMarkdown(line.Substring(6), rawBase)}</h5>");
-                }
-                else if (line.StartsWith("#### "))
-                {
-                    sb.AppendLine($"<h4>{FormatInlineMarkdown(line.Substring(5), rawBase)}</h4>");
-                }
-                else if (line.StartsWith("### "))
-                {
-                    sb.AppendLine($"<h3>{FormatInlineMarkdown(line.Substring(4), rawBase)}</h3>");
-                }
-                else if (line.StartsWith("## "))
-                {
-                    sb.AppendLine($"<h2>{FormatInlineMarkdown(line.Substring(3), rawBase)}</h2>");
-                }
-                else if (line.StartsWith("# "))
-                {
-                    sb.AppendLine($"<h1>{FormatInlineMarkdown(line.Substring(2), rawBase)}</h1>");
-                }
-                // 水平線
-                else if (trimmed == "---" || trimmed == "***" || trimmed == "___")
-                {
-                    sb.AppendLine("<hr/>");
-                }
-                // リスト
-                else if (trimmed.StartsWith("- ") || trimmed.StartsWith("* ") || trimmed.StartsWith("+ "))
-                {
-                    sb.AppendLine($"<li>{FormatInlineMarkdown(trimmed.Substring(2), rawBase)}</li>");
-                }
-                // 番号付きリスト
-                else if (Regex.IsMatch(trimmed, @"^\d+\.\s"))
-                {
-                    var match = Regex.Match(trimmed, @"^\d+\.\s+(.*)$");
-                    sb.AppendLine($"<li>{FormatInlineMarkdown(match.Groups[1].Value, rawBase)}</li>");
-                }
-                // 引用
-                else if (trimmed.StartsWith("> "))
-                {
-                    sb.AppendLine($"<blockquote>{FormatInlineMarkdown(trimmed.Substring(2), rawBase)}</blockquote>");
-                }
-                // 通常段落
-                else
-                {
-                    sb.AppendLine($"<p>{FormatInlineMarkdown(line, rawBase)}</p>");
-                }
-            }
-
-            if (inTable)
-            {
-                tableBuffer.AppendLine("</table>");
-                sb.Append(tableBuffer.ToString());
-            }
-
-            return BuildStandardHtml(sb.ToString(), $"{owner}/{repo} README.md");
-        }
-
-        private static string FormatInlineMarkdown(string text, string rawBase)
-        {
-            if (string.IsNullOrEmpty(text)) return "";
-
-            // 1. 画像: ![alt](url)
-            text = Regex.Replace(text, @"!\[([^\]]*)\]\(([^)]+)\)", m =>
-            {
-                string alt = m.Groups[1].Value;
-                string url = m.Groups[2].Value.Trim();
-                if (!url.StartsWith("http://") && !url.StartsWith("https://") && !url.StartsWith("//"))
-                {
-                    url = rawBase + url.TrimStart('/', '.');
-                }
-                return $"<img src=\"{url}\" alt=\"{System.Web.HttpUtility.HtmlEncode(alt)}\" style=\"max-width:100%; height:auto;\" />";
-            });
-
-            // 2. リンク: [text](url)
-            text = Regex.Replace(text, @"\[([^\]]+)\]\(([^)]+)\)", m =>
-            {
-                string label = m.Groups[1].Value;
-                string url = m.Groups[2].Value.Trim();
-                return $"<a href=\"{url}\" target=\"_blank\">{label}</a>";
-            });
-
-            // 3. インラインコード: `code`
-            text = Regex.Replace(text, @"`([^`]+)`", "<code>$1</code>");
-
-            // 4. 太字: **text** または __text__
-            text = Regex.Replace(text, @"\*\*([^*]+)\*\*", "<strong>$1</strong>");
-            text = Regex.Replace(text, @"__([^_]+)__", "<strong>$1</strong>");
-
-            // 5. イタリック: *text*
-            text = Regex.Replace(text, @"\*([^*]+)\*", "<em>$1</em>");
-
-            // HTMLタグ直接記述の画像・リンクの相対パス補正
-            text = Regex.Replace(text, @"<img\s+([^>]*?)src=""([^""]+)""([^>]*?)>", m =>
-            {
-                string pre = m.Groups[1].Value;
-                string src = m.Groups[2].Value;
-                string post = m.Groups[3].Value;
-                if (!src.StartsWith("http://") && !src.StartsWith("https://") && !src.StartsWith("//"))
-                {
-                    src = rawBase + src.TrimStart('/', '.');
-                }
-                return $"<img {pre}src=\"{src}\"{post} style=\"max-width:100%; height:auto;\">";
-            }, RegexOptions.IgnoreCase);
-
-            return text;
-        }
-
-        private static string BuildStandardHtml(string bodyContent, string title, bool preserveLineBreaks = false)
-        {
-            bool isDark = ThemeHelper.IsCurrentDarkTheme;
-            string bgColor = isDark ? "#1E1E1E" : "#FFFFFF";
-            string textColor = isDark ? "#E0E0E0" : "#24292F";
-            string headingBorder = isDark ? "#3E3E42" : "#D0D7DE";
-            string linkColor = isDark ? "#58A6FF" : "#0969DA";
-            string codeBg = isDark ? "#2D2D30" : "#F6F8FA";
-            string codeBorder = isDark ? "#3E3E42" : "#D0D7DE";
-            string blockquoteColor = isDark ? "#8B949E" : "#57606A";
-            string blockquoteBorder = isDark ? "#3E3E42" : "#D0D7DE";
-            string tableStripe = isDark ? "#252526" : "#F6F8FA";
-
-            var sb = new StringBuilder();
-            sb.AppendLine("<!DOCTYPE html>");
-            sb.AppendLine("<html><head><meta charset='utf-8'>");
-            sb.AppendLine("<meta http-equiv='X-UA-Compatible' content='IE=edge'/>");
-            sb.AppendLine($"<title>{System.Web.HttpUtility.HtmlEncode(title)}</title>");
-            sb.AppendLine("<style>");
-            sb.AppendLine($"html {{ color-scheme: {(isDark ? "dark" : "light")}; }}");
-            if (isDark)
-            {
-                sb.AppendLine("html, body {");
-                sb.AppendLine("  scrollbar-face-color: #454545;");
-                sb.AppendLine("  scrollbar-track-color: #1E1E1E;");
-                sb.AppendLine("  scrollbar-arrow-color: #CCCCCC;");
-                sb.AppendLine("  scrollbar-highlight-color: #454545;");
-                sb.AppendLine("  scrollbar-3dlight-color: #1E1E1E;");
-                sb.AppendLine("  scrollbar-shadow-color: #1E1E1E;");
-                sb.AppendLine("  scrollbar-darkshadow-color: #1E1E1E;");
-                sb.AppendLine("  scrollbar-base-color: #1E1E1E;");
-                sb.AppendLine("  scrollbar-color: #555555 #1E1E1E;");
-                sb.AppendLine("  scrollbar-width: thin;");
-                sb.AppendLine("}");
-                sb.AppendLine("::-webkit-scrollbar { width: 10px; height: 10px; background: #1E1E1E; }");
-                sb.AppendLine("::-webkit-scrollbar-thumb { background: #454545; border: 1px solid #1E1E1E; }");
-                sb.AppendLine("::-webkit-scrollbar-thumb:hover { background: #555555; }");
-                sb.AppendLine("::-webkit-scrollbar-track { background: #1E1E1E; }");
-            }
-            else
-            {
-                sb.AppendLine("html, body {");
-                sb.AppendLine("  scrollbar-face-color: #C6C6C6;");
-                sb.AppendLine("  scrollbar-track-color: #F0F0F0;");
-                sb.AppendLine("  scrollbar-arrow-color: #333333;");
-                sb.AppendLine("  scrollbar-highlight-color: #FFFFFF;");
-                sb.AppendLine("  scrollbar-3dlight-color: #D0D0D0;");
-                sb.AppendLine("  scrollbar-shadow-color: #A0A0A0;");
-                sb.AppendLine("  scrollbar-darkshadow-color: #808080;");
-                sb.AppendLine("  scrollbar-base-color: #F0F0F0;");
-                sb.AppendLine("  scrollbar-color: #A0A0A0 #F0F0F0;");
-                sb.AppendLine("  scrollbar-width: thin;");
-                sb.AppendLine("}");
-                sb.AppendLine("::-webkit-scrollbar { width: 10px; height: 10px; background: #F0F0F0; }");
-                sb.AppendLine("::-webkit-scrollbar-thumb { background: #C6C6C6; border: 1px solid #F0F0F0; }");
-                sb.AppendLine("::-webkit-scrollbar-thumb:hover { background: #A0A0A0; }");
-                sb.AppendLine("::-webkit-scrollbar-track { background: #F0F0F0; }");
-            }
-            sb.AppendLine($"body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Meiryo', sans-serif; font-size: 13px; line-height: 1.6; padding: 16px; margin: 0; background-color: {bgColor}; color: {textColor}; }}");
-            sb.AppendLine($"h1, h2, h3, h4, h5, h6 {{ margin-top: 24px; margin-bottom: 12px; font-weight: bold; line-height: 1.25; border-bottom: 1px solid {headingBorder}; padding-bottom: 6px; color: {textColor}; }}");
-            sb.AppendLine("h1 { font-size: 20px; } h2 { font-size: 17px; } h3 { font-size: 15px; }");
-            sb.AppendLine("p { margin-top: 0; margin-bottom: 12px; }");
-            if (preserveLineBreaks)
-                sb.AppendLine(".booth-description { white-space: pre-line; }");
-            sb.AppendLine($"a {{ color: {linkColor}; text-decoration: none; }}");
-            sb.AppendLine("a:hover { text-decoration: underline; }");
-            sb.AppendLine("img { max-width: 100% !important; height: auto; display: inline-block; margin: 6px 0; }");
-            sb.AppendLine($"pre {{ background-color: {codeBg}; border: 1px solid {codeBorder}; padding: 12px; overflow-x: auto; font-family: Consolas, monospace; font-size: 12px; color: {textColor}; }}");
-            sb.AppendLine($"code {{ background-color: {codeBg}; padding: 2px 5px; font-family: Consolas, monospace; font-size: 12px; color: {textColor}; }}");
-            sb.AppendLine("pre code { background: none; padding: 0; }");
-            sb.AppendLine($"blockquote {{ padding: 0 1em; color: {blockquoteColor}; border-left: 0.25em solid {blockquoteBorder}; margin: 0 0 16px 0; }}");
-            sb.AppendLine($"table {{ border-collapse: collapse; width: 100%; margin-bottom: 16px; border: 1px solid {codeBorder}; }}");
-            sb.AppendLine($"table th, table td {{ padding: 6px 12px; border: 1px solid {codeBorder}; color: {textColor}; }}");
-            sb.AppendLine($"table tr:nth-child(2n) {{ background-color: {tableStripe}; }}");
-            sb.AppendLine($"hr {{ height: 1px; background-color: {headingBorder}; border: none; margin: 20px 0; }}");
-            sb.AppendLine("li { margin-bottom: 4px; }");
-            sb.AppendLine("</style></head><body>");
-            sb.AppendLine(preserveLineBreaks ? $"<div class='booth-description'>{bodyContent}</div>" : bodyContent);
-            sb.AppendLine("</body></html>");
-            return sb.ToString();
+            return GitHubMarkdownRenderer.Render(markdown, $"{owner}/{repo} README.md", rawBase);
         }
 
         private void AddToSelection_Click(object sender, RoutedEventArgs e)
@@ -640,9 +658,13 @@ namespace YukkuriMovieMaker4Hub
             Close();
         }
 
-        private void OpenVersionSelect_Click(object sender, RoutedEventArgs e)
+        private async void OpenVersionSelect_Click(object sender, RoutedEventArgs e)
         {
-            var dlg = new VersionSelectDialog(_plugin, _owner);
+            if (!_plugin.AllReleasesLoaded && _owner != null)
+            {
+                await _owner.EnsureReleaseDetailsLoadedAsync(_plugin);
+            }
+            var dlg = new VersionSelectDialog(_plugin, _owner!);
             dlg.Owner = this;
             dlg.ShowDialog();
         }

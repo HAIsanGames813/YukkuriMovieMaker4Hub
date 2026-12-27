@@ -92,6 +92,9 @@ namespace YukkuriMovieMaker4Hub
             set { _releaseLoaded = value; OnPropertyChanged(nameof(ReleaseLoaded)); OnPropertyChanged(nameof(IsAssetDownloadable)); }
         }
 
+        // /api/ymm4plugins/github/detail から全リリース履歴を取得済みかどうか
+        public bool AllReleasesLoaded { get; set; }
+
         public bool IsAssetDownloadable
         {
             get

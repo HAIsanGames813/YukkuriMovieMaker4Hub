@@ -600,4 +600,20 @@
 <data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>视频效果列表顺序设置</value></data>
 <data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>勾选所选项目</value></data>
 <data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>容器效果标签设置</value></data>
+<data name="UpdateAll" xml:space="preserve"><value>全部更新</value></data>
+<data name="UpdateAllCount" xml:space="preserve"><value>全部更新 ({0})</value></data>
+<data name="UpdateAllTooltip" xml:space="preserve"><value>将所有有更新的插件批量更新为最新版本</value></data>
+<data name="UpdateAllConfirm" xml:space="preserve"><value>是否将 {0} 个插件更新到最新版本？\n\n{1}</value></data>
+<data name="NoPluginsToUpdate" xml:space="preserve"><value>没有可更新的插件。</value></data>
+<data name="AndMoreItems" xml:space="preserve"><value>…另有 {0} 项</value></data>
+<data name="WaveType" xml:space="preserve"><value>波形</value></data>
+<data name="SplashAppName" xml:space="preserve"><value>YukkuriMovieMaker4Hub</value></data>
+<data name="FetchingPluginInfo" xml:space="preserve"><value>正在获取插件信息</value></data>
+<data name="FetchingPluginInfoProgress" xml:space="preserve"><value>正在获取插件信息 ({0}/{1})</value></data>
+<data name="ChangeVersion" xml:space="preserve"><value>更改版本</value></data>
+<data name="ChangeVersionTooltip" xml:space="preserve"><value>选择其他版本进行更改</value></data>
+<data name="VersionActionColumn" xml:space="preserve"><value>更新/版本</value></data>
+<data name="MatchYmm4Theme" xml:space="preserve"><value>跟随 YMM4</value></data>
+<data name="LinkedInstance" xml:space="preserve"><value>关联的实例</value></data>
+<data name="LinkedInstanceTooltip" xml:space="preserve"><value>应用所选实例的主题设置（包括自定义主题插件）</value></data>
 </root>

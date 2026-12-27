@@ -600,4 +600,20 @@
 <data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>비디오 이펙트 목록 순서 설정</value></data>
 <data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>선택된 항목 체크</value></data>
 <data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>컨테이너 이펙트 탭 설정</value></data>
+<data name="UpdateAll" xml:space="preserve"><value>모두 업데이트</value></data>
+<data name="UpdateAllCount" xml:space="preserve"><value>모두 업데이트 ({0})</value></data>
+<data name="UpdateAllTooltip" xml:space="preserve"><value>업데이트가 있는 모든 플러그인을 최신 버전으로 일괄 업데이트합니다</value></data>
+<data name="UpdateAllConfirm" xml:space="preserve"><value>{0}개의 플러그인을 최신 버전으로 업데이트하시겠습니까?\n\n{1}</value></data>
+<data name="NoPluginsToUpdate" xml:space="preserve"><value>업데이트할 수 있는 플러그인이 없습니다.</value></data>
+<data name="AndMoreItems" xml:space="preserve"><value>…외 {0}개</value></data>
+<data name="WaveType" xml:space="preserve"><value>파형</value></data>
+<data name="SplashAppName" xml:space="preserve"><value>YukkuriMovieMaker4Hub</value></data>
+<data name="FetchingPluginInfo" xml:space="preserve"><value>플러그인 정보를 가져오는 중</value></data>
+<data name="FetchingPluginInfoProgress" xml:space="preserve"><value>플러그인 정보를 가져오는 중 ({0}/{1})</value></data>
+<data name="ChangeVersion" xml:space="preserve"><value>버전 변경</value></data>
+<data name="ChangeVersionTooltip" xml:space="preserve"><value>다른 버전을 선택하여 변경합니다</value></data>
+<data name="VersionActionColumn" xml:space="preserve"><value>업데이트/버전</value></data>
+<data name="MatchYmm4Theme" xml:space="preserve"><value>YMM4에 맞춤</value></data>
+<data name="LinkedInstance" xml:space="preserve"><value>연결할 인스턴스</value></data>
+<data name="LinkedInstanceTooltip" xml:space="preserve"><value>선택한 인스턴스의 테마 설정(커스텀 테마 플러그인 포함)을 적용합니다</value></data>
 </root>

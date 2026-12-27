@@ -313,7 +313,7 @@
 <data name="SelectIconTitle" xml:space="preserve"><value>Pilih gambar ikon</value></data>
 <data name="Complete" xml:space="preserve"><value>Selesai</value></data>
 <data name="Cancelled" xml:space="preserve"><value>Dibatalkan</value></data>
-<data name="StartingUp" xml:space="preserve"><value>قيد التشغيل</value></data>
+<data name="StartingUp" xml:space="preserve"><value>Memulai</value></data>
 <data name="ForceKillInstance" xml:space="preserve"><value>Paksa Keluar</value></data>
 <data name="RemoveFromQueue" xml:space="preserve"><value>Hapus dari Antrian</value></data>
 <data name="SelectPluginToRemoveFromQueue" xml:space="preserve"><value>Silakan pilih plugin yang akan dihapus</value></data>
@@ -600,4 +600,20 @@
 <data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>Pengaturan urutan daftar efek video</value></data>
 <data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>Centang item yang dipilih</value></data>
 <data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>Pengaturan tab efek wadah</value></data>
+<data name="UpdateAll" xml:space="preserve"><value>Perbarui Semua</value></data>
+<data name="UpdateAllCount" xml:space="preserve"><value>Perbarui Semua ({0})</value></data>
+<data name="UpdateAllTooltip" xml:space="preserve"><value>Perbarui semua plugin yang tersedia ke versi terbaru</value></data>
+<data name="UpdateAllConfirm" xml:space="preserve"><value>Perbarui {0} plugin ke versi terbaru?\n\n{1}</value></data>
+<data name="NoPluginsToUpdate" xml:space="preserve"><value>Tidak ada plugin yang dapat diperbarui.</value></data>
+<data name="AndMoreItems" xml:space="preserve"><value>…dan {0} lainnya</value></data>
+<data name="WaveType" xml:space="preserve"><value>Bentuk gelombang</value></data>
+<data name="SplashAppName" xml:space="preserve"><value>YukkuriMovieMaker4Hub</value></data>
+<data name="FetchingPluginInfo" xml:space="preserve"><value>Mengambil informasi plugin</value></data>
+<data name="FetchingPluginInfoProgress" xml:space="preserve"><value>Mengambil informasi plugin ({0}/{1})</value></data>
+<data name="ChangeVersion" xml:space="preserve"><value>Ubah Versi</value></data>
+<data name="ChangeVersionTooltip" xml:space="preserve"><value>Pilih versi lain untuk dipasang</value></data>
+<data name="VersionActionColumn" xml:space="preserve"><value>Perbarui / Versi</value></data>
+<data name="MatchYmm4Theme" xml:space="preserve"><value>Ikuti YMM4</value></data>
+<data name="LinkedInstance" xml:space="preserve"><value>Instans Tertaut</value></data>
+<data name="LinkedInstanceTooltip" xml:space="preserve"><value>Terapkan pengaturan tema (termasuk plugin tema) dari instans yang dipilih</value></data>
 </root>

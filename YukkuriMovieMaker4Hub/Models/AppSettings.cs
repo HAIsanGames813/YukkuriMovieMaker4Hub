@@ -17,6 +17,8 @@ namespace YukkuriMovieMaker4Hub
         public bool CloseOnLaunch { get; set; } = false;
         [JsonPropertyName("lastSelectedInstanceId")]
         public string? LastSelectedInstanceId { get; set; }
+        [JsonPropertyName("linkedThemeInstanceId")]
+        public string? LinkedThemeInstanceId { get; set; }
         [JsonPropertyName("languageCode")]
         public string LanguageCode { get; set; } = "ja-JP";
         [JsonPropertyName("itemSize")]

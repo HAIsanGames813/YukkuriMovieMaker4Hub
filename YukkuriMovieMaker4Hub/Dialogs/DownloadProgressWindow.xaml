@@ -37,7 +37,7 @@
         <ProgressBar Grid.Row="1" x:Name="DownloadProgressBar"
                      Height="14" Minimum="0" Maximum="100"
                      Background="{DynamicResource PanelBrush}"
-                     Foreground="#76FF03"
+                     Foreground="{DynamicResource AccentBrush}"
                      BorderBrush="{DynamicResource BorderBrush}"
                      BorderThickness="1"
                      Margin="0,0,0,8"/>

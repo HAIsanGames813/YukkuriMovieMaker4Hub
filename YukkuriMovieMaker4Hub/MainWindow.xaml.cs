@@ -16,13 +16,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
-using YukkuriMovieMaker.Settings;
 
 namespace YukkuriMovieMaker4Hub
 {
@@ -39,6 +39,10 @@ namespace YukkuriMovieMaker4Hub
         public ObservableCollection<InstanceInfo> Instances { get; set; } = new ObservableCollection<InstanceInfo>();
         public ObservableCollection<LocalPluginInfo> LocalPlugins { get; set; } = new ObservableCollection<LocalPluginInfo>();
         public ObservableCollection<PluginCatalogItem> OnlinePlugins { get; set; } = new ObservableCollection<PluginCatalogItem>();
+        public ObservableCollection<List<PluginCatalogItem>> PortalCardRows { get; } = new ObservableCollection<List<PluginCatalogItem>>();
+        private List<PluginCatalogItem> _filteredOnlinePlugins = new List<PluginCatalogItem>();
+        private int _portalColumnCount = 2;
+        private System.Windows.Threading.DispatcherTimer? _portalSearchDebounceTimer;
         public ObservableCollection<string> ProjectDirectories { get; set; } = new ObservableCollection<string>();
         private List<ProjectFileItem> _allProjects = new List<ProjectFileItem>();
         public ObservableCollection<ProjectFileItem> FilteredProjects { get; set; } = new ObservableCollection<ProjectFileItem>();
@@ -100,14 +104,38 @@ namespace YukkuriMovieMaker4Hub
         public string OnlinePluginSearchText
         {
             get => _onlinePluginSearchText;
-            set { _onlinePluginSearchText = value; ApplyOnlinePluginFilter(); OnPropertyChanged(nameof(OnlinePluginSearchText)); }
+            set
+            {
+                if (_onlinePluginSearchText == value) return;
+                _onlinePluginSearchText = value;
+                OnPropertyChanged(nameof(OnlinePluginSearchText));
+                SchedulePortalSearchFilter();
+            }
+        }
+
+        private void SchedulePortalSearchFilter()
+        {
+            if (_portalSearchDebounceTimer == null)
+            {
+                _portalSearchDebounceTimer = new System.Windows.Threading.DispatcherTimer
+                {
+                    Interval = TimeSpan.FromMilliseconds(150)
+                };
+                _portalSearchDebounceTimer.Tick += (s, e) =>
+                {
+                    _portalSearchDebounceTimer.Stop();
+                    ApplyOnlinePluginFilter(resetPage: true);
+                };
+            }
+            _portalSearchDebounceTimer.Stop();
+            _portalSearchDebounceTimer.Start();
         }
 
         private string _selectedPluginType = Translate.All;
         public string SelectedPluginType
         {
             get => _selectedPluginType;
-            set { _selectedPluginType = value; ApplyOnlinePluginFilter(); OnPropertyChanged(nameof(SelectedPluginType)); }
+            set { _selectedPluginType = value; OnPropertyChanged(nameof(SelectedPluginType)); ApplyOnlinePluginFilter(resetPage: true); }
         }
 
 
@@ -120,14 +148,40 @@ namespace YukkuriMovieMaker4Hub
 
         public ObservableCollection<PluginTypeFilterItem> PluginTypeFilters { get; } = new ObservableCollection<PluginTypeFilterItem>();
 
+        private static IEnumerable<string> SplitPluginTypes(string? rawType)
+        {
+            if (string.IsNullOrWhiteSpace(rawType))
+                return new[] { "その他" };
+
+            var parts = rawType
+                .Split(new[] { ',', '、' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(t => t.Trim())
+                .Where(t => !string.IsNullOrEmpty(t))
+                .ToList();
+
+            return parts.Count > 0 ? parts : new[] { "その他" };
+        }
+
+        private void AddPluginTypeFilterItem(string internalName, bool isSelected = true)
+        {
+            if (PluginTypeFilters.Any(f => string.Equals(f.InternalName, internalName, StringComparison.OrdinalIgnoreCase)))
+                return;
+
+            var item = new PluginTypeFilterItem { InternalName = internalName, IsSelected = isSelected };
+            item.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(PluginTypeFilterItem.IsSelected))
+                    ApplyOnlinePluginFilter(resetPage: true);
+            };
+            PluginTypeFilters.Add(item);
+        }
+
         private void InitializePluginFilters()
         {
-            var types = new[] { "映像エフェクト", "音声エフェクト", "音声合成", "動画出力", "動画読み込み", "音声読み込み", "画像読み込み", "場面切り替え", "図形", "立ち絵", "ツール", "テキスト補完", "模様", "文字起こし", "その他", "配布終了" };
+            var types = new[] { "映像エフェクト", "音声エフェクト", "音声合成", "動画出力", "動画読み込み", "音声読み込み", "画像読み込み", "場面切り替え", "図形", "立ち絵", "ツール", "テキスト補完", "模様", "文字起こし", "波形", "その他", "配布終了" };
             foreach (var t in types)
             {
-                var item = new PluginTypeFilterItem { InternalName = t, IsSelected = true };
-                item.PropertyChanged += (s, e) => ApplyOnlinePluginFilter();
-                PluginTypeFilters.Add(item);
+                AddPluginTypeFilterItem(t, true);
             }
         }
         public ObservableCollection<LanguageInfo> Languages { get; } = new ObservableCollection<LanguageInfo>
@@ -186,7 +240,17 @@ namespace YukkuriMovieMaker4Hub
             }
         }
         private PluginCatalogItem? _selectedOnlinePlugin;
-        public PluginCatalogItem? SelectedOnlinePlugin { get => _selectedOnlinePlugin; set { _selectedOnlinePlugin = value; OnPropertyChanged(nameof(SelectedOnlinePlugin)); if (value != null) _ = LoadReleaseDetails(value); } }
+        public PluginCatalogItem? SelectedOnlinePlugin
+        {
+            get => _selectedOnlinePlugin;
+            set
+            {
+                _selectedOnlinePlugin = value;
+                OnPropertyChanged(nameof(SelectedOnlinePlugin));
+                if (value != null && !value.AllReleasesLoaded)
+                    _ = EnsureReleaseDetailsLoadedAsync(value);
+            }
+        }
         public FontItem? SelectedFontItem
         {
             get => FilteredFonts.FirstOrDefault(f => f.InternalName == _currentSettings.FontFamily)
@@ -201,6 +265,9 @@ namespace YukkuriMovieMaker4Hub
             SaveAll();
             OnPropertyChanged(nameof(SelectedFontItem));
         }
+        private bool _isEditingUiScale;
+        private bool _uiScaleDirtyDuringEdit;
+
         public double UiScale
         {
             get => _currentSettings.UiScale <= 0 ? 1.0 : _currentSettings.UiScale;
@@ -212,8 +279,14 @@ namespace YukkuriMovieMaker4Hub
                     _currentSettings.UiScale = clamped;
                     OnPropertyChanged(nameof(UiScale));
                     OnPropertyChanged(nameof(UiScalePercent));
-                    OnPropertyChanged(nameof(UiScaleText));
-                    SaveAll();
+                    if (_isEditingUiScale)
+                    {
+                        _uiScaleDirtyDuringEdit = true;
+                    }
+                    else
+                    {
+                        SaveAll();
+                    }
                 }
             }
         }
@@ -228,50 +301,25 @@ namespace YukkuriMovieMaker4Hub
             }
         }
 
-        private string? _tempUiScaleText;
-        public string UiScaleText
-        {
-            get => _tempUiScaleText ?? $"{Math.Round(UiScale * 100)}";
-            set
-            {
-                _tempUiScaleText = null;
-                if (double.TryParse(value.Replace("%", "").Trim(), out double parsed))
-                {
-                    double clamped = Math.Clamp(Math.Round(parsed), 50, 250);
-                    UiScale = clamped / 100.0;
-                }
-                else
-                {
-                    OnPropertyChanged(nameof(UiScaleText));
-                }
-            }
-        }
-
-        private void UiScaleTextBox_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-            {
-                if (sender is TextBox tb)
-                {
-                    var binding = BindingOperations.GetBindingExpression(tb, TextBox.TextProperty);
-                    binding?.UpdateSource();
-                    Keyboard.ClearFocus();
-                }
-            }
-        }
-
         private void ResetUiScale_Click(object sender, RoutedEventArgs e)
         {
+            _isEditingUiScale = false;
+            _uiScaleDirtyDuringEdit = false;
             UiScale = 1.0;
         }
 
-        private void MainWindow_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        private void UiScaleSlider_BeginEdit(object? sender, EventArgs e)
         {
-            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            _isEditingUiScale = true;
+        }
+
+        private void UiScaleSlider_EndEdit(object? sender, EventArgs e)
+        {
+            _isEditingUiScale = false;
+            if (_uiScaleDirtyDuringEdit)
             {
-                e.Handled = true;
-                double delta = e.Delta > 0 ? 0.05 : -0.05;
-                UiScale = Math.Clamp(Math.Round(UiScale + delta, 2), 0.5, 2.5);
+                _uiScaleDirtyDuringEdit = false;
+                SaveAll();
             }
         }
 
@@ -527,7 +575,11 @@ namespace YukkuriMovieMaker4Hub
         }
 
 
-        public MainWindow()
+        public MainWindow() : this(deferNetworkStartup: false)
+        {
+        }
+
+        public MainWindow(bool deferNetworkStartup)
         {
             _currentSettings = _settingsManager.Load();
 
@@ -566,14 +618,22 @@ namespace YukkuriMovieMaker4Hub
             ApplyTheme();
             RestoreLastSelection();
             RefreshRecentProjects();
-            _ = CheckYmmUpdates();
-            _ = CheckForHubUpdateAsync();
-            _ = LoadOnlinePlugins(forceRefresh: true);
+            if (!deferNetworkStartup)
+            {
+                StartBackgroundUpdateChecks();
+                _ = LoadOnlinePlugins(forceRefresh: true);
+            }
 
             // 起動中インスタンスのポーリングタイマー（2秒間隔）
             var runningTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             runningTimer.Tick += (s, e) => RefreshRunningStatus();
             runningTimer.Start();
+        }
+
+        public void StartBackgroundUpdateChecks()
+        {
+            _ = CheckYmmUpdates();
+            _ = CheckForHubUpdateAsync();
         }
         public string HubVersionText => string.Format(Translate.HubCurrentVersion, HubVersion);
 
@@ -807,8 +867,44 @@ namespace YukkuriMovieMaker4Hub
                 if (_currentSettings.Theme != value)
                 {
                     _currentSettings.Theme = value;
+                    if (value == AppTheme.Ymm4 && string.IsNullOrEmpty(_currentSettings.LinkedThemeInstanceId))
+                    {
+                        var fallback = Instances.FirstOrDefault(i => i.Id == _selectedInstance?.Id) ?? Instances.FirstOrDefault();
+                        _currentSettings.LinkedThemeInstanceId = fallback?.Id;
+                    }
                     OnPropertyChanged(nameof(SelectedTheme));
+                    OnPropertyChanged(nameof(IsYmm4ThemeSelected));
+                    OnPropertyChanged(nameof(LinkedThemeInstance));
                     ApplyTheme();
+                    SaveAll();
+                }
+            }
+        }
+
+        public bool IsYmm4ThemeSelected => _currentSettings.Theme == AppTheme.Ymm4;
+
+        public InstanceInfo? LinkedThemeInstance
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(_currentSettings.LinkedThemeInstanceId))
+                {
+                    var matched = Instances.FirstOrDefault(i => i.Id == _currentSettings.LinkedThemeInstanceId);
+                    if (matched != null) return matched;
+                }
+                return Instances.FirstOrDefault(i => i.Id == _selectedInstance?.Id) ?? Instances.FirstOrDefault();
+            }
+            set
+            {
+                var newId = value?.Id;
+                if (_currentSettings.LinkedThemeInstanceId != newId)
+                {
+                    _currentSettings.LinkedThemeInstanceId = newId;
+                    OnPropertyChanged(nameof(LinkedThemeInstance));
+                    if (SelectedTheme == AppTheme.Ymm4)
+                    {
+                        ApplyTheme();
+                    }
                     SaveAll();
                 }
             }
@@ -818,85 +914,12 @@ namespace YukkuriMovieMaker4Hub
         {
             try
             {
-                var mode = SelectedTheme;
-
-                switch (mode)
-                {
-                    case AppTheme.Windows:
-                        SetThemeColors("#F0F0F0", "#FFFFFF", "#E5E5E5", "#000000", "#555555", "#0078D4", "#CCCCCC");
-                        break;
-                    case AppTheme.Light:
-                        SetThemeColors("#FFFFFF", "#FAFAFA", "#FFFFFF", "#000000", "#555555", "#0078D4", "#E0E0E0");
-                        break;
-                    case AppTheme.Dark:
-                        SetThemeColors("#252525", "#333333", "#444444", "#FFFFFF", "#BBBBBB", "#4CAF50", "#555555");
-                        break;
-                    case AppTheme.Black:
-                        SetThemeColors("#000000", "#121212", "#1F1F1F", "#FFFFFF", "#CCCCCC", "#4CAF50", "#333333");
-                        break;
-                }
-
-                // DynamicAero2 テーマカラー連動
-                var aeroTheme = Application.Current?.Resources?.MergedDictionaries?.OfType<DynamicAero2.Theme>()?.FirstOrDefault();
-                if (aeroTheme != null)
-                {
-                    switch (mode)
-                    {
-                        case AppTheme.Windows:
-                            aeroTheme.Color = DynamicAero2.ThemeColor.NormalColor;
-                            break;
-                        case AppTheme.Light:
-                            aeroTheme.Color = DynamicAero2.ThemeColor.Light;
-                            break;
-                        case AppTheme.Dark:
-                            aeroTheme.Color = DynamicAero2.ThemeColor.Dark;
-                            break;
-                        case AppTheme.Black:
-                            aeroTheme.Color = DynamicAero2.ThemeColor.Black;
-                            break;
-                    }
-                }
-
+                ThemeHelper.ApplyAppTheme(SelectedTheme, _currentSettings.FontFamily, LinkedThemeInstance);
+                if (Application.Current?.Resources["AppFont"] is FontFamily font)
+                    this.FontFamily = font;
                 ThemeHelper.ApplyTitleBarTheme(this, ThemeHelper.IsCurrentDarkTheme);
             }
             catch { }
-        }
-
-        private void SetThemeColors(string bg, string panel, string item, string text, string subText, string accent, string border)
-        {
-            string fontName = string.IsNullOrWhiteSpace(_currentSettings.FontFamily) ? "Yu Gothic UI, Segoe UI, sans-serif" : _currentSettings.FontFamily;
-            var font = new FontFamily(fontName);
-
-            // MainWindow 自体の FontFamily を即時変更
-            this.FontFamily = font;
-
-            var brushes = new Dictionary<string, SolidColorBrush>
-            {
-                ["ThemeBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(bg)),
-                ["PanelBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel)),
-                ["ItemBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(item)),
-                ["TextBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(text)),
-                ["SubTextBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(subText)),
-                ["AccentBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(accent)),
-                ["BorderBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(border)),
-            };
-
-            // ① Application.Current.Resources に書き込む（起動直後やウィンドウ未表示時のフォールバック）
-            Application.Current.Resources["AppFont"] = font;
-            foreach (var kv in brushes)
-                Application.Current.Resources[kv.Key] = kv.Value;
-
-            // ② 既に開いている全ウィンドウの Window.Resources および Window.FontFamily を直接更新する
-            //    （Window.Resources は Application.Resources より優先されるため、ここも更新が必要）
-            foreach (Window win in Application.Current.Windows)
-            {
-                win.FontFamily = font;
-                if (win.Resources.Contains("AppFont"))
-                    win.Resources["AppFont"] = font;
-                foreach (var kv in brushes)
-                    if (win.Resources.Contains(kv.Key))
-                        win.Resources[kv.Key] = kv.Value;
-            }
         }
 
         // 各インスタンスの起動状態を更新する
@@ -1238,7 +1261,7 @@ namespace YukkuriMovieMaker4Hub
             if (e.Source is TabControl tc && tc.SelectedItem is TabItem ti && ti.Header != null)
             {
                 string header = ti.Header.ToString() ?? "";
-                IsPortalTabSelected = header == Translate.PluginPortal;
+                IsPortalTabSelected = header == Translate.TabPluginPortal || header == Translate.PluginPortal;
                 if (IsPortalTabSelected) await LoadOnlinePlugins();
                 if (header == Translate.Overview)
                 {
@@ -1249,33 +1272,127 @@ namespace YukkuriMovieMaker4Hub
         }
 
         private bool _isPortalLoading = false;
+        private bool _portalDataLoaded = false;
+        private CancellationTokenSource? _portalDetailCts;
 
-        private async Task LoadOnlinePlugins(bool forceRefresh = false)
+        public Task LoadAllPortalDataOnStartupAsync(Action<string, double?>? reportStatus, CancellationToken cancellationToken)
         {
-            if (!forceRefresh && OnlinePlugins.Count > 0) return;
+            return LoadOnlinePluginsCoreAsync(
+                forceRefresh: true,
+                waitForMissingDetails: true,
+                retryUntilSuccess: true,
+                reportStatus: reportStatus,
+                cancellationToken: cancellationToken);
+        }
+
+        private Task LoadOnlinePlugins(bool forceRefresh = false)
+        {
+            return LoadOnlinePluginsCoreAsync(
+                forceRefresh: forceRefresh,
+                waitForMissingDetails: false,
+                retryUntilSuccess: false,
+                reportStatus: null,
+                cancellationToken: CancellationToken.None);
+        }
+
+        private async Task LoadOnlinePluginsCoreAsync(
+            bool forceRefresh,
+            bool waitForMissingDetails,
+            bool retryUntilSuccess,
+            Action<string, double?>? reportStatus,
+            CancellationToken cancellationToken)
+        {
+            // フィルターで OnlinePlugins が 0 件になっていても、取得済みキャッシュがあれば再取得しない
+            if (!forceRefresh && (_portalDataLoaded || _allOnlinePlugins.Count > 0)) return;
             if (_isPortalLoading) return;
             _isPortalLoading = true;
             PortalIsLoading = true;
 
+            // 前回のバックグラウンド詳細取得が残っていればキャンセルする
+            _portalDetailCts?.Cancel();
+            _portalDetailCts?.Dispose();
+            var detailCts = cancellationToken.CanBeCanceled
+                ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)
+                : new CancellationTokenSource();
+            _portalDetailCts = detailCts;
+
             // 強制リフレッシュ時は即座にクリアして「更新中」を見せる
             if (forceRefresh)
             {
+                _portalDataLoaded = false;
                 OnlinePlugins.Clear();
+                _filteredOnlinePlugins.Clear();
+                PortalCardRows.Clear();
                 _allOnlinePlugins = new List<PluginCatalogItem>();
             }
 
             try
             {
-                var yml = await _http.GetStringAsync("https://manjubox.net/ymm4plugins.yml");
+                string yml;
+                int coreAttempt = 0;
+                while (true)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    reportStatus?.Invoke(Translate.FetchingPluginInfo, null);
+                    try
+                    {
+                        yml = await _http.GetStringAsync("https://manjubox.net/ymm4plugins.yml", cancellationToken);
+                        break;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch
+                    {
+                        if (!retryUntilSuccess) throw;
+                        coreAttempt++;
+                        int delaySec = Math.Min(5, 2 * coreAttempt);
+                        await Task.Delay(delaySec * 1000, cancellationToken);
+                    }
+                }
+
                 var catalog = ParseYmm4PluginsYaml(yml);
 
-                // 全YAMLプラグインのGitHub Owner/Repoを抽出
-                foreach (var p in catalog) p.EnsureGitHubOwnerRepo();
+                // 全YAMLプラグインのGitHub Owner/Repoを抽出し、O(1)突合用辞書を作成
+                var repoMap = new Dictionary<string, PluginCatalogItem>(StringComparer.OrdinalIgnoreCase);
+                foreach (var p in catalog)
+                {
+                    p.EnsureGitHubOwnerRepo();
+                    if (!string.IsNullOrEmpty(p.Owner) && !string.IsNullOrEmpty(p.Repo))
+                    {
+                        var key = $"{p.Owner}/{p.Repo}";
+                        if (!repoMap.ContainsKey(key))
+                            repoMap[key] = p;
+                    }
+                }
 
                 // GitHub連携・未掲載プラグイン一覧API取得 (manjubox.net/api/ymm4plugins/github/list)
+                var matchedRepos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 try
                 {
-                    var ghListJson = await _http.GetStringAsync("https://manjubox.net/api/ymm4plugins/github/list");
+                    string ghListJson;
+                    int ghAttempt = 0;
+                    while (true)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        try
+                        {
+                            ghListJson = await _http.GetStringAsync("https://manjubox.net/api/ymm4plugins/github/list", cancellationToken);
+                            break;
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            throw;
+                        }
+                        catch
+                        {
+                            if (!retryUntilSuccess) throw;
+                            ghAttempt++;
+                            int delaySec = Math.Min(5, 2 * ghAttempt);
+                            await Task.Delay(delaySec * 1000, cancellationToken);
+                        }
+                    }
                     using var doc = JsonDocument.Parse(ghListJson);
                     if (doc.RootElement.ValueKind == JsonValueKind.Array)
                     {
@@ -1309,19 +1426,22 @@ namespace YukkuriMovieMaker4Hub
                                 Prerelease = isPre
                             };
 
-                            // catalog 内で同一リポジトリのプラグインを検索（バージョン違いは同一プラグインに集約）
-                            var existing = catalog.FirstOrDefault(p =>
-                                (!string.IsNullOrEmpty(p.Owner) && !string.IsNullOrEmpty(p.Repo) &&
-                                 p.Owner.Equals(owner, StringComparison.OrdinalIgnoreCase) &&
-                                 p.Repo.Equals(repo, StringComparison.OrdinalIgnoreCase)) ||
-                                (!string.IsNullOrEmpty(p.Url) && p.Url.Contains($"github.com/{owner}/{repo}", StringComparison.OrdinalIgnoreCase)));
+                            var repoKey = $"{owner}/{repo}";
+                            matchedRepos.Add(repoKey);
 
-                            if (existing != null)
+                            // catalog 内で同一リポジトリのプラグインを検索（Owner/Repo 完全一致・O(1)）
+                            if (repoMap.TryGetValue(repoKey, out var existing))
                             {
                                 existing.EnsureGitHubOwnerRepo();
+                                if (string.IsNullOrWhiteSpace(existing.Name))
+                                {
+                                    existing.Name = repo;
+                                }
                                 if (existing.Releases.All(rel => rel.TagName != releaseDetail.TagName))
                                 {
                                     existing.Releases.Add(releaseDetail);
+                                    var ordered = existing.Releases.OrderByDescending(rel => rel.PublishedAt).ToList();
+                                    existing.Releases = new ObservableCollection<GitHubReleaseDetail>(ordered);
                                 }
                                 existing.ReleaseLoaded = true;
                                 existing.HasNoRelease = false;
@@ -1351,13 +1471,16 @@ namespace YukkuriMovieMaker4Hub
                                 newPlugin.Releases.Add(releaseDetail);
                                 newPlugin.SelectedVersion = releaseDetail;
                                 catalog.Add(newPlugin);
+                                repoMap[repoKey] = newPlugin;
                             }
                         }
                     }
                 }
+                catch (OperationCanceledException) { throw; }
                 catch { }
 
                 _allOnlinePlugins = catalog;
+                _portalDataLoaded = true;
 
                 // 各カテゴリの件数更新
                 UpdateCategoryFilterCounts();
@@ -1372,28 +1495,91 @@ namespace YukkuriMovieMaker4Hub
                 }
                 catch { }
 
-                OnlinePlugins.Clear();
-                foreach (var p in _allOnlinePlugins) OnlinePlugins.Add(p);
-                ApplyOnlinePluginFilter();
+                // ローカルプラグイン状態を必ず同期してからフィルターを適用する
+                // （未同期だと起動時や更新直後に「インストール済み」「更新あり」等で空表示になる）
+                SyncPortalStatus();
 
-                var detailTasks = _allOnlinePlugins.Where(p => p.IsGitHub).Select(async plugin =>
+                // github/list で最新リリースが取れなかった GitHub プラグインだけバックグラウンドで補完する
+                // （全件の再取得を避けて通信量を大幅に削減。全バージョン履歴はバージョン選択画面を開いたときに遅延取得）
+                var missingDetailPlugins = _allOnlinePlugins
+                    .Where(p => p.IsGitHub && !p.AllReleasesLoaded &&
+                                (string.IsNullOrEmpty(p.Owner) || string.IsNullOrEmpty(p.Repo) ||
+                                 !matchedRepos.Contains($"{p.Owner}/{p.Repo}")))
+                    .ToList();
+
+                int totalCatalogCount = _allOnlinePlugins.Count;
+                int alreadyReadyCount = Math.Max(0, totalCatalogCount - missingDetailPlugins.Count);
+
+                if (missingDetailPlugins.Count > 0)
                 {
-                    await _apiSemaphore.WaitAsync();
-                    try
-                    {
-                        await LoadReleaseDetails(plugin);
-                        plugin.OnPropertyChanged(nameof(plugin.LatestVersionName));
-                    }
-                    finally
-                    {
-                        _apiSemaphore.Release();
-                    }
-                });
+                    var token = detailCts.Token;
+                    int completedDetails = 0;
 
-                _ = Task.WhenAll(detailTasks);
+                    if (waitForMissingDetails)
+                    {
+                        double initialProgress = totalCatalogCount > 0 ? (double)alreadyReadyCount / totalCatalogCount : 0.0;
+                        reportStatus?.Invoke(
+                            string.Format(Translate.FetchingPluginInfoProgress, alreadyReadyCount, totalCatalogCount),
+                            initialProgress);
+                    }
+
+                    var detailTasks = missingDetailPlugins.Select(async plugin =>
+                    {
+                        try
+                        {
+                            await _apiSemaphore.WaitAsync(token);
+                            try
+                            {
+                                await LoadReleaseDetails(plugin, token, retryUntilResolved: retryUntilSuccess);
+                                if (!token.IsCancellationRequested)
+                                    plugin.OnPropertyChanged(nameof(plugin.LatestVersionName));
+                            }
+                            finally
+                            {
+                                _apiSemaphore.Release();
+                            }
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            if (waitForMissingDetails) throw;
+                        }
+                        finally
+                        {
+                            if (waitForMissingDetails && !token.IsCancellationRequested)
+                            {
+                                int done = alreadyReadyCount + Interlocked.Increment(ref completedDetails);
+                                double progress = totalCatalogCount > 0 ? (double)done / totalCatalogCount : 1.0;
+                                reportStatus?.Invoke(
+                                    string.Format(Translate.FetchingPluginInfoProgress, done, totalCatalogCount),
+                                    progress);
+                            }
+                        }
+                    }).ToList();
+
+                    if (waitForMissingDetails)
+                    {
+                        await Task.WhenAll(detailTasks);
+                        SyncPortalStatus();
+                    }
+                    else
+                    {
+                        _ = Task.WhenAll(detailTasks);
+                    }
+                }
+                else if (waitForMissingDetails)
+                {
+                    reportStatus?.Invoke(
+                        string.Format(Translate.FetchingPluginInfoProgress, totalCatalogCount, totalCatalogCount),
+                        1.0);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                if (retryUntilSuccess) throw;
             }
             catch (Exception ex)
             {
+                if (retryUntilSuccess) throw;
                 MessageBox.Show(Translate.PortalLoadFailed + ex.Message);
             }
             finally
@@ -1402,68 +1588,78 @@ namespace YukkuriMovieMaker4Hub
                 PortalIsLoading = false;
             }
         }
-        private async Task LoadReleaseDetails(PluginCatalogItem plugin)
+
+        internal async Task EnsureReleaseDetailsLoadedAsync(PluginCatalogItem plugin)
         {
+            if (plugin == null || plugin.AllReleasesLoaded || !plugin.IsGitHub) return;
+            await LoadReleaseDetails(plugin);
+        }
+
+        private async Task LoadReleaseDetails(PluginCatalogItem plugin, CancellationToken cancellationToken = default, bool retryUntilResolved = false)
+        {
+            if (plugin.AllReleasesLoaded) return;
+
             var githubUrl = FindGitHubRepositoryUrl(plugin);
             if (githubUrl == null)
             {
                 // GitHub URL なし → サイトで確認扱い（取得完了とみなす）
-                Dispatcher.Invoke(() => { plugin.ReleaseLoaded = true; });
+                Dispatcher.Invoke(() => { plugin.AllReleasesLoaded = true; plugin.ReleaseLoaded = true; });
                 return;
             }
 
             var match = Regex.Match(githubUrl, @"github\.com/([^/]+)/([^/]+)");
             if (!match.Success)
             {
-                Dispatcher.Invoke(() => { plugin.ReleaseLoaded = true; });
+                Dispatcher.Invoke(() => { plugin.AllReleasesLoaded = true; plugin.ReleaseLoaded = true; });
                 return;
             }
 
             string owner = match.Groups[1].Value;
             string repo = match.Groups[2].Value.Replace(".git", "").TrimEnd('/');
 
-            // 429 レート制限が来た場合に備えてリトライ（最大3回、指数バックオフ）
+            // 429 レート制限や一時的通信エラーが来た場合に備えてリトライ
             const int maxRetries = 3;
-            for (int attempt = 0; attempt < maxRetries; attempt++)
+            for (int attempt = 0; retryUntilResolved || attempt < maxRetries; attempt++)
             {
+                if (cancellationToken.IsCancellationRequested) return;
                 try
                 {
                     var request = new HttpRequestMessage(HttpMethod.Get,
                         $"https://manjubox.net/api/ymm4plugins/github/detail/{owner}/{repo}");
-                    var response = await _http.SendAsync(request);
+                    var response = await _http.SendAsync(request, cancellationToken);
 
                     // 403 Forbidden → GitHub側のブロック、リトライ不要
                     if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
                     {
-                        Dispatcher.Invoke(() => { plugin.ReleaseLoaded = true; });
+                        Dispatcher.Invoke(() => { plugin.AllReleasesLoaded = true; plugin.ReleaseLoaded = true; });
                         return;
                     }
 
                     // 429 Too Many Requests → Retry-After を待ってリトライ
                     if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
                     {
-                        int waitSec = 10 * (attempt + 1); // 10s, 20s, 30s
+                        int waitSec = Math.Min(30, 10 * (attempt + 1)); // 10s, 20s, 30s
                         if (response.Headers.TryGetValues("Retry-After", out var retryVals)
                             && int.TryParse(retryVals.FirstOrDefault(), out int ra))
-                            waitSec = ra + 1;
-                        await Task.Delay(waitSec * 1000);
+                            waitSec = Math.Max(1, ra + 1);
+                        await Task.Delay(waitSec * 1000, cancellationToken);
                         continue; // リトライ
                     }
 
                     // その他の非成功ステータス
                     if (!response.IsSuccessStatusCode)
                     {
-                        Dispatcher.Invoke(() => { plugin.ReleaseLoaded = true; });
+                        Dispatcher.Invoke(() => { plugin.AllReleasesLoaded = true; plugin.ReleaseLoaded = true; });
                         return;
                     }
 
-                    var responseBody = await response.Content.ReadAsStringAsync();
+                    var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
 
                     // レスポンスが JSON 配列でない場合（HTMLエラーページ等）は無視
                     var trimmed = responseBody.TrimStart();
                     if (!trimmed.StartsWith("[") && !trimmed.StartsWith("{"))
                     {
-                        Dispatcher.Invoke(() => { plugin.ReleaseLoaded = true; });
+                        Dispatcher.Invoke(() => { plugin.AllReleasesLoaded = true; plugin.ReleaseLoaded = true; });
                         return;
                     }
 
@@ -1530,52 +1726,61 @@ namespace YukkuriMovieMaker4Hub
                     }
 
                     // UIスレッドでデータをセット
+                    var orderedReleases = releaseList.OrderByDescending(r => r.PublishedAt).ToList();
                     Dispatcher.Invoke(() => {
-                        plugin.Releases = new ObservableCollection<GitHubReleaseDetail>(releaseList);
+                        plugin.Releases = new ObservableCollection<GitHubReleaseDetail>(orderedReleases);
                         if (plugin.Releases.Count > 0)
                         {
                             // 対応アセット付きリリースを優先して SelectedVersion に設定
-                            plugin.SelectedVersion = plugin.Releases.FirstOrDefault(r =>
-                            {
-                                var fn = r.FileName.ToLower();
-                                return fn.EndsWith(".ymme") || fn.EndsWith(".zip") || fn.EndsWith(".dll");
-                            }) ?? plugin.Releases[0];
+                            plugin.SelectedVersion = GetLatestDownloadableRelease(plugin) ?? plugin.Releases[0];
                             plugin.HasNoRelease = false;
                         }
                         else
                         {
                             plugin.HasNoRelease = true;
                         }
+                        plugin.AllReleasesLoaded = true;
                         plugin.ReleaseLoaded = true;
+                        SyncSinglePluginStatus(plugin);
+                        UpdatePortalUpdateSummary();
                         plugin.OnPropertyChanged(nameof(plugin.LatestVersionName));
                         plugin.OnPropertyChanged(nameof(plugin.IsAssetDownloadable));
                         plugin.OnPropertyChanged(nameof(plugin.HasUpdate));
                         plugin.OnPropertyChanged(nameof(plugin.FirstPublishedAt));
                         plugin.OnPropertyChanged(nameof(plugin.LatestPublishedAt));
+                        if (PortalInstallFilterIndex == 3)
+                        {
+                            SchedulePortalFilterRefresh();
+                        }
                     });
                     return; // 成功したのでループ終了
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
                 }
                 catch (System.Text.Json.JsonException)
                 {
                     // JSONパース失敗（HTMLエラーページ等）→ リトライしても無駄なので終了
-                    Dispatcher.Invoke(() => { plugin.ReleaseLoaded = true; });
+                    Dispatcher.Invoke(() => { plugin.AllReleasesLoaded = true; plugin.ReleaseLoaded = true; });
                     return;
                 }
-                catch (HttpRequestException) when (attempt < maxRetries - 1)
+                catch (HttpRequestException) when (retryUntilResolved || attempt < maxRetries - 1)
                 {
                     // 接続エラー → 少し待ってリトライ
-                    await Task.Delay(3000 * (attempt + 1));
+                    int delaySec = Math.Min(10, 3 * (attempt + 1));
+                    await Task.Delay(delaySec * 1000, cancellationToken);
                 }
                 catch
                 {
                     // その他のエラー → 取得失敗扱いで終了
-                    Dispatcher.Invoke(() => { plugin.ReleaseLoaded = true; });
+                    Dispatcher.Invoke(() => { plugin.AllReleasesLoaded = true; plugin.ReleaseLoaded = true; });
                     return;
                 }
             }
 
             // リトライ上限到達
-            Dispatcher.Invoke(() => { plugin.ReleaseLoaded = true; });
+            Dispatcher.Invoke(() => { plugin.AllReleasesLoaded = true; plugin.ReleaseLoaded = true; });
         }
         private async void IndividualDownload_Click(object sender, RoutedEventArgs e)
         {
@@ -1598,7 +1803,9 @@ namespace YukkuriMovieMaker4Hub
         private List<PluginCatalogItem> ParseYmm4PluginsYaml(string yaml)
         {
             var plugins = new List<PluginCatalogItem>();
-            var lines = yaml.Split(new[] { "\r\n", "\r", "\r\n" }, StringSplitOptions.None);
+            if (string.IsNullOrEmpty(yaml)) return plugins;
+            yaml = yaml.TrimStart('\uFEFF');
+            var lines = yaml.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
             PluginCatalogItem? current = null;
             bool inLinks = false;
             bool inTags = false;
@@ -1919,44 +2126,69 @@ namespace YukkuriMovieMaker4Hub
             UpdatePortalSelectionBar();
         }
 
-        private void SyncPortalStatus()
+        private System.Windows.Threading.DispatcherTimer? _portalFilterDebounceTimer;
+
+        private void SchedulePortalFilterRefresh()
         {
-            if (_allOnlinePlugins == null || _allLocalPlugins == null) return;
-
-            // フィルター済みの OnlinePlugins ではなく _allOnlinePlugins 全体を走査する。
-            // こうすることで「フィルターで隠れているプラグイン」の LocalStatus も正しく更新され、
-            // インスタンス変更後に ApplyOnlinePluginFilter が呼ばれても正確なフィルター結果になる。
-            foreach (var online in _allOnlinePlugins)
+            if (_portalFilterDebounceTimer == null)
             {
-                online.IsUnlinked = false;
-
-                var local = _allLocalPlugins.FirstOrDefault(l =>
-                    (!string.IsNullOrEmpty(l.Owner) && !string.IsNullOrEmpty(online.Owner) &&
-                     string.Equals(l.Owner, online.Owner, StringComparison.OrdinalIgnoreCase) &&
-                     string.Equals(l.Repo, online.Repo, StringComparison.OrdinalIgnoreCase)) ||
-                    string.Equals(l.DisplayName, online.Name, StringComparison.OrdinalIgnoreCase));
-
-                if (local != null)
+                _portalFilterDebounceTimer = new System.Windows.Threading.DispatcherTimer
                 {
-                    online.IsNew = false;
-                    online.LocalVersion = local.Version ?? "-";
-                    online.IsLocalEnabled = local.IsEnabled;
+                    Interval = TimeSpan.FromMilliseconds(250)
+                };
+                _portalFilterDebounceTimer.Tick += (s, e) =>
+                {
+                    _portalFilterDebounceTimer.Stop();
+                    ApplyOnlinePluginFilter(resetPage: false);
+                };
+            }
+            _portalFilterDebounceTimer.Stop();
+            _portalFilterDebounceTimer.Start();
+        }
 
-                    if (!string.IsNullOrEmpty(local.Version) && local.Version != "-" && online.Releases != null && online.Releases.Count > 0)
+        private static bool IsDownloadableRelease(GitHubReleaseDetail? release)
+        {
+            if (release == null || string.IsNullOrEmpty(release.FileName)) return false;
+            var fn = release.FileName.ToLowerInvariant();
+            return (fn.EndsWith(".ymme") || fn.EndsWith(".zip") || fn.EndsWith(".dll"))
+                && Uri.TryCreate(release.BrowserDownloadUrl, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+        }
+
+        private static GitHubReleaseDetail? GetLatestDownloadableRelease(PluginCatalogItem plugin)
+        {
+            if (plugin.Releases == null || plugin.Releases.Count == 0) return null;
+            return plugin.Releases
+                .Where(IsDownloadableRelease)
+                .OrderByDescending(r => r.PublishedAt)
+                .FirstOrDefault();
+        }
+
+        private void SyncSinglePluginStatus(PluginCatalogItem online)
+        {
+            if (_allLocalPlugins == null) return;
+
+            online.IsUnlinked = false;
+            var local = FindLocalPlugin(online);
+
+            if (local != null)
+            {
+                online.IsNew = false;
+                online.LocalVersion = local.Version ?? "-";
+                online.IsLocalEnabled = local.IsEnabled;
+
+                var latestRelease = GetLatestDownloadableRelease(online)
+                    ?? online.Releases?.OrderByDescending(r => r.PublishedAt).FirstOrDefault();
+
+                if (!string.IsNullOrEmpty(local.Version) && local.Version != "-" && latestRelease != null && !string.IsNullOrEmpty(latestRelease.TagName))
+                {
+                    var latest = latestRelease.TagName.TrimStart('v', 'V').Trim();
+                    var current = local.Version.TrimStart('v', 'V').Trim();
+
+                    if (!string.Equals(latest, current, StringComparison.OrdinalIgnoreCase))
                     {
-                        var latest = online.Releases[0].TagName.TrimStart('v');
-                        var current = local.Version.TrimStart('v');
-
-                        if (latest != current)
-                        {
-                            online.HasUpdate = true;
-                            online.LocalStatus = PluginLocalStatus.HasUpdate;
-                        }
-                        else
-                        {
-                            online.HasUpdate = false;
-                            online.LocalStatus = PluginLocalStatus.UpToDate;
-                        }
+                        online.HasUpdate = true;
+                        online.LocalStatus = PluginLocalStatus.HasUpdate;
                     }
                     else
                     {
@@ -1966,18 +2198,65 @@ namespace YukkuriMovieMaker4Hub
                 }
                 else
                 {
-                    online.IsNew = true;
                     online.HasUpdate = false;
-                    online.LocalVersion = "";
-                    online.LocalStatus = PluginLocalStatus.NotInstalled;
-                    online.IsLocalEnabled = true;
+                    online.LocalStatus = PluginLocalStatus.UpToDate;
                 }
+
+                // ローカルプラグイン側にもポータル情報・更新状態を反映
+                local.LinkedPortalPlugin = online;
+                local.HasUpdate = online.HasUpdate;
+                local.CanManageVersion = online.IsDirectDownloadSupported && (!online.ReleaseLoaded || online.IsAssetDownloadable);
+            }
+            else
+            {
+                online.IsNew = true;
+                online.HasUpdate = false;
+                online.LocalVersion = "";
+                online.LocalStatus = PluginLocalStatus.NotInstalled;
+                online.IsLocalEnabled = true;
+            }
+        }
+
+        private List<PluginCatalogItem> GetUpdatablePlugins()
+        {
+            if (_allOnlinePlugins == null) return new List<PluginCatalogItem>();
+            return _allOnlinePlugins
+                .Where(p => p.HasUpdate && p.IsDirectDownloadSupported && p.IsAssetDownloadable)
+                .ToList();
+        }
+
+        private void UpdatePortalUpdateSummary()
+        {
+            HasAnyUpdate = _allOnlinePlugins?.Any(p => p.HasUpdate) ?? false;
+            HasAnyNew = _allOnlinePlugins?.Any(p => p.IsNew) ?? false;
+            PortalUpdateCount = GetUpdatablePlugins().Count;
+            OnPropertyChanged(nameof(HasPortalUpdates));
+            OnPropertyChanged(nameof(PortalUpdateAllText));
+        }
+
+        private void SyncPortalStatus()
+        {
+            if (_allOnlinePlugins == null || _allLocalPlugins == null) return;
+
+            // ローカル側のリンク・更新状態を一度リセットしてから再同期
+            foreach (var local in _allLocalPlugins)
+            {
+                local.LinkedPortalPlugin = null;
+                local.HasUpdate = false;
+                local.CanManageVersion = false;
             }
 
-            HasAnyUpdate = _allOnlinePlugins.Any(p => p.HasUpdate);
-            HasAnyNew = _allOnlinePlugins.Any(p => p.IsNew);
+            // フィルター済みの OnlinePlugins ではなく _allOnlinePlugins 全体を走査する。
+            // こうすることで「フィルターで隠れているプラグイン」の LocalStatus も正しく更新され、
+            // インスタンス変更後や起動・再取得後でも正確なフィルター結果になる。
+            foreach (var online in _allOnlinePlugins)
+            {
+                SyncSinglePluginStatus(online);
+            }
+
+            UpdatePortalUpdateSummary();
             // 全プラグインの LocalStatus 更新後にフィルターを再適用
-            ApplyOnlinePluginFilter();
+            ApplyOnlinePluginFilter(resetPage: false);
         }
 
         private async void UpdatePlugin_Click(object sender, RoutedEventArgs e)
@@ -2000,26 +2279,49 @@ namespace YukkuriMovieMaker4Hub
         {
             if (sender is Button btn && btn.DataContext is LocalPluginInfo localPlugin)
             {
-                // オンラインプラグインを探す
-                var onlinePlugin = OnlinePlugins.FirstOrDefault(o =>
-                    (!string.IsNullOrEmpty(localPlugin.Owner) && !string.IsNullOrEmpty(o.Owner) &&
-                     string.Equals(localPlugin.Owner, o.Owner, StringComparison.OrdinalIgnoreCase) &&
-                     string.Equals(localPlugin.Repo, o.Repo, StringComparison.OrdinalIgnoreCase)) ||
-                    string.Equals(localPlugin.DisplayName, o.Name, StringComparison.OrdinalIgnoreCase));
+                var onlinePlugin = localPlugin.LinkedPortalPlugin ?? FindPortalPluginForLocal(localPlugin);
+                if (onlinePlugin == null || !onlinePlugin.HasUpdate) return;
 
-                if (onlinePlugin != null && onlinePlugin.HasUpdate)
+                if (onlinePlugin.IsDirectDownloadSupported)
                 {
-                    // バージョン情報がなければ取得
-                    if (onlinePlugin.Releases.Count == 0) await LoadReleaseDetails(onlinePlugin);
-
-                    // 最新版をセットして実行
-                    onlinePlugin.SelectedVersion = onlinePlugin.Releases.FirstOrDefault();
-                    if (onlinePlugin.SelectedVersion != null && SelectedInstance != null)
+                    if (onlinePlugin.Releases.Count == 0)
                     {
-                        await ExecuteDownload(onlinePlugin, SelectedInstance);
+                        await LoadReleaseDetails(onlinePlugin);
                     }
+                    onlinePlugin.SelectedVersion = GetLatestDownloadableRelease(onlinePlugin) ?? onlinePlugin.Releases.FirstOrDefault();
+                    await ExecuteDirectDownloadAsync(onlinePlugin);
+                }
+                else if (!string.IsNullOrEmpty(onlinePlugin.BestSiteUrl))
+                {
+                    try { Process.Start(new ProcessStartInfo(onlinePlugin.BestSiteUrl) { UseShellExecute = true }); } catch { }
                 }
             }
+        }
+
+        private async void ChangeLocalPluginVersion_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.DataContext is LocalPluginInfo localPlugin)
+            {
+                var onlinePlugin = localPlugin.LinkedPortalPlugin ?? FindPortalPluginForLocal(localPlugin);
+                if (onlinePlugin == null || !onlinePlugin.IsGitHub) return;
+
+                if (!onlinePlugin.AllReleasesLoaded)
+                {
+                    await EnsureReleaseDetailsLoadedAsync(onlinePlugin);
+                }
+
+                var dlg = new VersionSelectDialog(onlinePlugin, this) { Owner = this };
+                dlg.ShowDialog();
+            }
+        }
+
+        private PluginCatalogItem? FindPortalPluginForLocal(LocalPluginInfo localPlugin)
+        {
+            return _allOnlinePlugins?.FirstOrDefault(o =>
+                (!string.IsNullOrEmpty(localPlugin.Owner) && !string.IsNullOrEmpty(o.Owner) &&
+                 string.Equals(localPlugin.Owner, o.Owner, StringComparison.OrdinalIgnoreCase) &&
+                 string.Equals(localPlugin.Repo, o.Repo, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(o.Name) && string.Equals(localPlugin.DisplayName, o.Name, StringComparison.OrdinalIgnoreCase)));
         }
 
 
@@ -2837,8 +3139,10 @@ namespace YukkuriMovieMaker4Hub
         private LocalPluginInfo? FindLocalPlugin(PluginCatalogItem online)
         {
             return _allLocalPlugins?.FirstOrDefault(l =>
-                (!string.IsNullOrEmpty(l.Owner) && l.Owner == online.Owner && l.Repo == online.Repo) ||
-                (l.DisplayName == online.Name));
+                (!string.IsNullOrEmpty(l.Owner) && !string.IsNullOrEmpty(online.Owner) &&
+                 string.Equals(l.Owner, online.Owner, StringComparison.OrdinalIgnoreCase) &&
+                 string.Equals(l.Repo, online.Repo, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(online.Name) && string.Equals(l.DisplayName, online.Name, StringComparison.OrdinalIgnoreCase)));
         }
         private void BulkDelete_Click(object sender, RoutedEventArgs e)
         {
@@ -3128,19 +3432,31 @@ namespace YukkuriMovieMaker4Hub
             UpdatePortalSelectionBar();
         }
 
+        private bool _isApplyingPortalFilter = false;
+
         private void PluginTypeFilter_Click(object sender, RoutedEventArgs e)
         {
-            ApplyOnlinePluginFilter();
+            ApplyOnlinePluginFilter(resetPage: true);
         }
 
         private void UpdateCategoryFilterCounts()
         {
             if (_allOnlinePlugins == null) return;
+
+            // YML に新しいカテゴリが含まれていれば自動追加
+            foreach (var plugin in _allOnlinePlugins)
+            {
+                foreach (var t in SplitPluginTypes(plugin.Type))
+                {
+                    AddPluginTypeFilterItem(t, true);
+                }
+            }
+
             foreach (var filter in PluginTypeFilters)
             {
                 filter.Count = _allOnlinePlugins.Count(p =>
-                    string.Equals(p.DisplayType, filter.DisplayName, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(p.Type, filter.InternalName, StringComparison.OrdinalIgnoreCase));
+                    SplitPluginTypes(p.Type).Any(t =>
+                        string.Equals(t, filter.InternalName, StringComparison.OrdinalIgnoreCase)));
             }
 
             // 配布サイト動的フィルターの集計・更新
@@ -3167,102 +3483,110 @@ namespace YukkuriMovieMaker4Hub
             OnPropertyChanged(nameof(PortalSiteBoothText));
             OnPropertyChanged(nameof(PortalSiteInfoText));
             OnPropertyChanged(nameof(PortalSiteOtherText));
-            PortalFilteredVsTotalText = string.Format(Translate.FilteredItemCount, OnlinePlugins.Count, _allOnlinePlugins.Count);
+            PortalFilteredVsTotalText = string.Format(Translate.FilteredItemCount, PortalTotalCount, _allOnlinePlugins.Count);
         }
 
-        private void ApplyOnlinePluginFilter()
+        private void ApplyOnlinePluginFilter(bool resetPage = false)
         {
+            if (_isApplyingPortalFilter) return;
             if (OnlinePlugins == null || _allOnlinePlugins == null) return;
 
-            var selectedTypes = PluginTypeFilters
-                .Where(f => f.IsSelected)
-                .Select(f => f.InternalName)
-                .ToList();
-
-            var selectedSites = PluginSiteFilters.Count > 0
-                ? PluginSiteFilters.Where(f => f.IsSelected).Select(f => f.SiteName).ToHashSet(StringComparer.OrdinalIgnoreCase)
-                : null;
-
-            var query = OnlinePluginSearchText?.Trim().ToLower() ?? "";
-
-            var filtered = _allOnlinePlugins.Where(p =>
+            _isApplyingPortalFilter = true;
+            try
             {
-                // 検索フィルタ（名前、作者、説明、バージョン、タグ）
-                if (!string.IsNullOrWhiteSpace(query))
+                var selectedTypes = PluginTypeFilters
+                    .Where(f => f.IsSelected)
+                    .Select(f => f.InternalName)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                var selectedSites = PluginSiteFilters.Count > 0
+                    ? PluginSiteFilters.Where(f => f.IsSelected).Select(f => f.SiteName).ToHashSet(StringComparer.OrdinalIgnoreCase)
+                    : null;
+
+                var query = OnlinePluginSearchText?.Trim() ?? "";
+
+                var filtered = _allOnlinePlugins.Where(p =>
                 {
-                    bool matchesSearch =
-                        (p.Name?.ToLower().Contains(query) ?? false) ||
-                        (p.Author?.ToLower().Contains(query) ?? false) ||
-                        (p.Description?.ToLower().Contains(query) ?? false) ||
-                        (p.LatestVersionName?.ToLower().Contains(query) ?? false) ||
-                        (p.LocalVersion?.ToLower().Contains(query) ?? false) ||
-                        (p.Tags != null && p.Tags.Any(t => t.ToLower().Contains(query)));
+                    // 検索フィルタ（アロケーションを抑えた高速大文字小文字無視比較）
+                    if (!string.IsNullOrEmpty(query))
+                    {
+                        bool matchesSearch =
+                            (p.Name?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                            (p.Repo?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                            (p.Author?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                            (p.Description?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                            (p.LatestVersionName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                            (p.LocalVersion?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                            (p.Tags != null && p.Tags.Any(t => t != null && t.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0));
 
-                    if (!matchesSearch) return false;
-                }
+                        if (!matchesSearch) return false;
+                    }
 
-                // タイプフィルタ
-                string typeName = string.IsNullOrEmpty(p.Type) ? "その他" : p.Type;
-                if (selectedTypes.Count > 0 && !selectedTypes.Contains(typeName)) return false;
+                    // タイプフィルタ（カンマ区切りの複数カテゴリに対応）
+                    if (selectedTypes.Count > 0)
+                    {
+                        if (!SplitPluginTypes(p.Type).Any(t => selectedTypes.Contains(t))) return false;
+                    }
 
-                // 状況フィルター (0:すべて, 1:インストール済み, 2:未インストール, 3:更新あり)
-                if (PortalInstallFilterIndex == 1 && !p.IsInstalled) return false;
-                if (PortalInstallFilterIndex == 2 && p.IsInstalled) return false;
-                if (PortalInstallFilterIndex == 3 && !p.HasUpdate) return false;
+                    // 状況フィルター (0:すべて, 1:インストール済み, 2:未インストール, 3:更新あり)
+                    if (PortalInstallFilterIndex == 1 && !p.IsInstalled) return false;
+                    if (PortalInstallFilterIndex == 2 && p.IsInstalled) return false;
+                    if (PortalInstallFilterIndex == 3 && !p.HasUpdate) return false;
 
-                // 配布ステータス (0:すべて, 1:配布中, 2:配布終了)
-                if (PortalStatusIndex == 1 && !p.IsEnabled) return false;
-                if (PortalStatusIndex == 2 && p.IsEnabled) return false;
+                    // 配布ステータス (0:すべて, 1:配布中, 2:配布終了)
+                    if (PortalStatusIndex == 1 && !p.IsEnabled) return false;
+                    if (PortalStatusIndex == 2 && p.IsEnabled) return false;
 
-                // 配布サイト動的フィルター
-                if (selectedSites != null)
+                    // 配布サイト動的フィルター
+                    if (selectedSites != null)
+                    {
+                        string tag = string.IsNullOrWhiteSpace(p.SiteTag) ? "その他" : p.SiteTag;
+                        if (!selectedSites.Contains(tag)) return false;
+                    }
+
+                    return true;
+                });
+
+                // 並び替え (0:公開日, 1:更新日, 2:名前, 3:作者, 4:カテゴリ, 5:価格, 6:配布元)
+                IEnumerable<PluginCatalogItem> sorted = PortalSortFieldIndex switch
                 {
-                    string tag = string.IsNullOrWhiteSpace(p.SiteTag) ? "その他" : p.SiteTag;
-                    if (!selectedSites.Contains(tag)) return false;
+                    0 => PortalSortAscending ? filtered.OrderBy(p => p.FirstPublishedAt) : filtered.OrderByDescending(p => p.FirstPublishedAt),
+                    1 => PortalSortAscending ? filtered.OrderBy(p => p.LatestPublishedAt) : filtered.OrderByDescending(p => p.LatestPublishedAt),
+                    2 => PortalSortAscending ? filtered.OrderBy(p => p.Name) : filtered.OrderByDescending(p => p.Name),
+                    3 => PortalSortAscending ? filtered.OrderBy(p => p.Author) : filtered.OrderByDescending(p => p.Author),
+                    4 => PortalSortAscending ? filtered.OrderBy(p => p.DisplayType) : filtered.OrderByDescending(p => p.DisplayType),
+                    5 => PortalSortAscending ? filtered.OrderBy(p => p.Price) : filtered.OrderByDescending(p => p.Price),
+                    6 => PortalSortAscending ? filtered.OrderBy(p => p.SiteTag) : filtered.OrderByDescending(p => p.SiteTag),
+                    _ => PortalSortAscending ? filtered.OrderBy(p => p.FirstPublishedAt) : filtered.OrderByDescending(p => p.FirstPublishedAt),
+                };
+
+                var list = sorted.ToList();
+                PortalTotalCount = list.Count;
+                PortalFilteredVsTotalText = string.Format(Translate.FilteredItemCount, PortalTotalCount, _allOnlinePlugins.Count);
+
+                if (!_filteredOnlinePlugins.SequenceEqual(list))
+                {
+                    _filteredOnlinePlugins = list;
+                    OnlinePlugins.Clear();
+                    foreach (var p in list) OnlinePlugins.Add(p);
+                    RebuildPortalCardRows();
                 }
-
-                return true;
-            });
-
-            // 並び替え (0:公開日, 1:更新日, 2:名前, 3:作者, 4:カテゴリ, 5:価格, 6:配布元)
-            IEnumerable<PluginCatalogItem> sorted = PortalSortFieldIndex switch
+            }
+            finally
             {
-                0 => PortalSortAscending ? filtered.OrderBy(p => p.FirstPublishedAt) : filtered.OrderByDescending(p => p.FirstPublishedAt),
-                1 => PortalSortAscending ? filtered.OrderBy(p => p.LatestPublishedAt) : filtered.OrderByDescending(p => p.LatestPublishedAt),
-                2 => PortalSortAscending ? filtered.OrderBy(p => p.Name) : filtered.OrderByDescending(p => p.Name),
-                3 => PortalSortAscending ? filtered.OrderBy(p => p.Author) : filtered.OrderByDescending(p => p.Author),
-                4 => PortalSortAscending ? filtered.OrderBy(p => p.DisplayType) : filtered.OrderByDescending(p => p.DisplayType),
-                5 => PortalSortAscending ? filtered.OrderBy(p => p.Price) : filtered.OrderByDescending(p => p.Price),
-                6 => PortalSortAscending ? filtered.OrderBy(p => p.SiteTag) : filtered.OrderByDescending(p => p.SiteTag),
-                _ => PortalSortAscending ? filtered.OrderBy(p => p.FirstPublishedAt) : filtered.OrderByDescending(p => p.FirstPublishedAt),
-            };
+                _isApplyingPortalFilter = false;
+            }
+        }
 
-            var list = sorted.ToList();
-            PortalTotalCount = list.Count;
-            PortalFilteredVsTotalText = string.Format(Translate.FilteredItemCount, PortalTotalCount, _allOnlinePlugins.Count);
-
-            // 1ページあたりの件数
-            int pageSize = PortalPageSizeIndex switch
+        private void RebuildPortalCardRows()
+        {
+            int cols = Math.Max(1, _portalColumnCount);
+            PortalCardRows.Clear();
+            for (int i = 0; i < _filteredOnlinePlugins.Count; i += cols)
             {
-                0 => 5,
-                1 => 10,
-                2 => 20,
-                3 => 50,
-                4 => 100,
-                _ => int.MaxValue
-            };
-
-            PortalTotalPages = Math.Max(1, (int)Math.Ceiling((double)PortalTotalCount / pageSize));
-            if (PortalCurrentPage > PortalTotalPages) PortalCurrentPage = PortalTotalPages;
-            if (PortalCurrentPage < 1) PortalCurrentPage = 1;
-
-            var pageItems = list.Skip((PortalCurrentPage - 1) * pageSize).Take(pageSize).ToList();
-
-            PortalDisplayStart = PortalTotalCount > 0 ? (PortalCurrentPage - 1) * pageSize + 1 : 0;
-            PortalDisplayEnd = PortalTotalCount > 0 ? Math.Min(PortalCurrentPage * pageSize, PortalTotalCount) : 0;
-
-            OnlinePlugins.Clear();
-            foreach (var p in pageItems) OnlinePlugins.Add(p);
+                int count = Math.Min(cols, _filteredOnlinePlugins.Count - i);
+                PortalCardRows.Add(_filteredOnlinePlugins.GetRange(i, count));
+            }
         }
 
         // ==========================================
@@ -3272,7 +3596,13 @@ namespace YukkuriMovieMaker4Hub
         public int PortalStatusIndex
         {
             get => _portalStatusIndex;
-            set { _portalStatusIndex = value; OnPropertyChanged(nameof(PortalStatusIndex)); ApplyOnlinePluginFilter(); }
+            set
+            {
+                if (_portalStatusIndex == value) return;
+                _portalStatusIndex = value;
+                OnPropertyChanged(nameof(PortalStatusIndex));
+                ApplyOnlinePluginFilter(resetPage: true);
+            }
         }
 
         private bool _portalSiteGitHub = true;
@@ -3310,28 +3640,64 @@ namespace YukkuriMovieMaker4Hub
             set { _portalIsLoading = value; OnPropertyChanged(nameof(PortalIsLoading)); }
         }
 
+        private int _portalUpdateCount = 0;
+        public int PortalUpdateCount
+        {
+            get => _portalUpdateCount;
+            set
+            {
+                if (_portalUpdateCount == value) return;
+                _portalUpdateCount = value;
+                OnPropertyChanged(nameof(PortalUpdateCount));
+                OnPropertyChanged(nameof(HasPortalUpdates));
+                OnPropertyChanged(nameof(PortalUpdateAllText));
+            }
+        }
+        public bool HasPortalUpdates => _portalUpdateCount > 0;
+        public string PortalUpdateAllText => _portalUpdateCount > 0
+            ? string.Format(Translate.UpdateAllCount, _portalUpdateCount)
+            : Translate.UpdateAll;
 
         private int _portalSortFieldIndex = 0; // 0:公開日, 1:更新日, 2:名前, 3:作者, 4:カテゴリ, 5:価格, 6:配布元
-        public int PortalSortFieldIndex { get => _portalSortFieldIndex; set { _portalSortFieldIndex = value; OnPropertyChanged(nameof(PortalSortFieldIndex)); ApplyOnlinePluginFilter(); } }
+        public int PortalSortFieldIndex
+        {
+            get => _portalSortFieldIndex;
+            set
+            {
+                if (_portalSortFieldIndex == value) return;
+                _portalSortFieldIndex = value;
+                OnPropertyChanged(nameof(PortalSortFieldIndex));
+                ApplyOnlinePluginFilter(resetPage: true);
+            }
+        }
         private bool _portalSortAscending = false; // デフォルトは降順（最新→最古）
-        public bool PortalSortAscending { get => _portalSortAscending; set { _portalSortAscending = value; OnPropertyChanged(nameof(PortalSortAscending)); ApplyOnlinePluginFilter(); } }
+        public bool PortalSortAscending
+        {
+            get => _portalSortAscending;
+            set
+            {
+                if (_portalSortAscending == value) return;
+                _portalSortAscending = value;
+                OnPropertyChanged(nameof(PortalSortAscending));
+                ApplyOnlinePluginFilter(resetPage: true);
+            }
+        }
 
-        private int _portalPageSizeIndex = 2; // 0:5, 1:10, 2:20, 3:50, 4:100, 5:全表示
-        public int PortalPageSizeIndex { get => _portalPageSizeIndex; set { _portalPageSizeIndex = value; OnPropertyChanged(nameof(PortalPageSizeIndex)); PortalCurrentPage = 1; ApplyOnlinePluginFilter(); } }
-
-        private int _portalCurrentPage = 1;
-        public int PortalCurrentPage { get => _portalCurrentPage; set { _portalCurrentPage = value; OnPropertyChanged(nameof(PortalCurrentPage)); ApplyOnlinePluginFilter(); } }
-        private int _portalTotalPages = 1;
-        public int PortalTotalPages { get => _portalTotalPages; set { _portalTotalPages = value; OnPropertyChanged(nameof(PortalTotalPages)); } }
         private int _portalTotalCount = 0;
         public int PortalTotalCount { get => _portalTotalCount; set { _portalTotalCount = value; OnPropertyChanged(nameof(PortalTotalCount)); } }
-        private int _portalDisplayStart = 0;
-        public int PortalDisplayStart { get => _portalDisplayStart; set { _portalDisplayStart = value; OnPropertyChanged(nameof(PortalDisplayStart)); } }
-        private int _portalDisplayEnd = 0;
-        public int PortalDisplayEnd { get => _portalDisplayEnd; set { _portalDisplayEnd = value; OnPropertyChanged(nameof(PortalDisplayEnd)); } }
 
         private int _portalInstallFilterIndex = 0; // 0:すべて, 1:インストール済み, 2:未インストール, 3:更新あり
-        public int PortalInstallFilterIndex { get => _portalInstallFilterIndex; set { _portalInstallFilterIndex = value; OnPropertyChanged(nameof(PortalInstallFilterIndex)); ApplyOnlinePluginFilter(); } }
+        public int PortalInstallFilterIndex
+        {
+            get => _portalInstallFilterIndex;
+            set
+            {
+                if (_portalInstallFilterIndex == value) return;
+                _portalInstallFilterIndex = value;
+                OnPropertyChanged(nameof(PortalInstallFilterIndex));
+                ApplyOnlinePluginFilter(resetPage: true);
+            }
+        }
 
         private double _portalCardWidth = 260;
         public double PortalCardWidth { get => _portalCardWidth; set { _portalCardWidth = value; OnPropertyChanged(nameof(PortalCardWidth)); } }
@@ -3420,14 +3786,18 @@ namespace YukkuriMovieMaker4Hub
 
         private void SelectAllTypeFilters_Click(object sender, RoutedEventArgs e)
         {
-            foreach (var t in PluginTypeFilters) t.IsSelected = true;
-            ApplyOnlinePluginFilter();
+            _isApplyingPortalFilter = true;
+            try { foreach (var t in PluginTypeFilters) t.IsSelected = true; }
+            finally { _isApplyingPortalFilter = false; }
+            ApplyOnlinePluginFilter(resetPage: true);
         }
 
         private void ClearAllTypeFilters_Click(object sender, RoutedEventArgs e)
         {
-            foreach (var t in PluginTypeFilters) t.IsSelected = false;
-            ApplyOnlinePluginFilter();
+            _isApplyingPortalFilter = true;
+            try { foreach (var t in PluginTypeFilters) t.IsSelected = false; }
+            finally { _isApplyingPortalFilter = false; }
+            ApplyOnlinePluginFilter(resetPage: true);
         }
 
         private void SelectAllSiteFilters_Click(object sender, RoutedEventArgs e)
@@ -3437,7 +3807,7 @@ namespace YukkuriMovieMaker4Hub
             PortalSiteBooth = true;
             PortalSiteInfo = true;
             PortalSiteOther = true;
-            ApplyOnlinePluginFilter();
+            ApplyOnlinePluginFilter(resetPage: true);
         }
 
         private void ClearAllSiteFilters_Click(object sender, RoutedEventArgs e)
@@ -3447,36 +3817,45 @@ namespace YukkuriMovieMaker4Hub
             PortalSiteBooth = false;
             PortalSiteInfo = false;
             PortalSiteOther = false;
-            ApplyOnlinePluginFilter();
+            ApplyOnlinePluginFilter(resetPage: true);
         }
 
         private void PortalClearSearch_Click(object sender, RoutedEventArgs e)
         {
-            OnlinePluginSearchText = string.Empty;
+            _portalSearchDebounceTimer?.Stop();
+            _onlinePluginSearchText = string.Empty;
+            OnPropertyChanged(nameof(OnlinePluginSearchText));
+            ApplyOnlinePluginFilter(resetPage: true);
         }
 
         private void PortalStatusFilter_Changed(object sender, SelectionChangedEventArgs e)
         {
-            if (sender is ComboBox cb)
+            if (sender is ComboBox cb && cb.SelectedIndex >= 0)
                 PortalStatusIndex = cb.SelectedIndex;
         }
 
         private void ResetPortalFilters_Click(object sender, RoutedEventArgs e)
         {
-            OnlinePluginSearchText = string.Empty;
-            foreach (var t in PluginTypeFilters) t.IsSelected = true;
-            foreach (var s in PluginSiteFilters) s.IsSelected = true;
-            PortalSiteGitHub = true;
-            PortalSiteBooth = true;
-            PortalSiteInfo = true;
-            PortalSiteOther = true;
-            PortalStatusIndex = 0;
-            PortalInstallFilterIndex = 0;
-            PortalSortFieldIndex = 0;
-            PortalSortAscending = false; // デフォルトは降順
-            PortalPageSizeIndex = 2; // 20
-            PortalCurrentPage = 1;
-            ApplyOnlinePluginFilter();
+            _isApplyingPortalFilter = true;
+            try
+            {
+                OnlinePluginSearchText = string.Empty;
+                foreach (var t in PluginTypeFilters) t.IsSelected = true;
+                foreach (var s in PluginSiteFilters) s.IsSelected = true;
+                PortalSiteGitHub = true;
+                PortalSiteBooth = true;
+                PortalSiteInfo = true;
+                PortalSiteOther = true;
+                PortalStatusIndex = 0;
+                PortalInstallFilterIndex = 0;
+                PortalSortFieldIndex = 0;
+                PortalSortAscending = false; // デフォルトは降順
+            }
+            finally
+            {
+                _isApplyingPortalFilter = false;
+            }
+            ApplyOnlinePluginFilter(resetPage: true);
         }
 
         // ==========================================
@@ -3515,13 +3894,58 @@ namespace YukkuriMovieMaker4Hub
         // ==========================================
         public ObservableCollection<PluginSiteFilterItem> PluginSiteFilters { get; set; } = new ObservableCollection<PluginSiteFilterItem>();
 
-        private void PortalSearch_Click(object sender, RoutedEventArgs e) => ApplyOnlinePluginFilter();
+        private void PortalSearch_Click(object sender, RoutedEventArgs e)
+        {
+            _portalSearchDebounceTimer?.Stop();
+            ApplyOnlinePluginFilter(resetPage: true);
+        }
         private void PortalRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadOnlinePlugins(forceRefresh: true);
 
-        private void PluginSiteFilter_Click(object sender, RoutedEventArgs e) => ApplyOnlinePluginFilter();
-        private void PortalInstallFilter_Changed(object sender, SelectionChangedEventArgs e) => ApplyOnlinePluginFilter();
-        private void PortalSort_Changed(object sender, SelectionChangedEventArgs e) => ApplyOnlinePluginFilter();
+        private void PluginSiteFilter_Click(object sender, RoutedEventArgs e) => ApplyOnlinePluginFilter(resetPage: true);
+        private void PortalInstallFilter_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is ComboBox cb && cb.SelectedIndex >= 0)
+                PortalInstallFilterIndex = cb.SelectedIndex;
+        }
+        private void PortalSort_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is ComboBox cb && cb.SelectedIndex >= 0)
+                PortalSortFieldIndex = cb.SelectedIndex;
+        }
         private void PortalSortOrder_Click(object sender, RoutedEventArgs e) => PortalSortAscending = !PortalSortAscending;
+
+        private async void UpdateAllPlugins_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedInstance == null || string.IsNullOrEmpty(SelectedInstance.RootDirectory))
+            {
+                MessageBox.Show(Translate.InstanceNotSelected, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var targets = GetUpdatablePlugins();
+            if (targets.Count == 0)
+            {
+                MessageBox.Show(Translate.NoPluginsToUpdate, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            const int maxPreview = 15;
+            var previewLines = targets.Take(maxPreview).Select(p =>
+            {
+                var latest = GetLatestDownloadableRelease(p)?.TagName ?? p.LatestVersionName;
+                return $"• {p.Name} ({p.LocalVersion} → {latest})";
+            }).ToList();
+            if (targets.Count > maxPreview)
+            {
+                previewLines.Add(string.Format(Translate.AndMoreItems, targets.Count - maxPreview));
+            }
+
+            var message = string.Format(Translate.UpdateAllConfirm.Replace("\\n", "\n"), targets.Count, string.Join("\n", previewLines));
+            if (MessageBox.Show(message, Translate.UpdateAll, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
+            await ExecuteBulkDownload(targets, new List<InstanceInfo> { SelectedInstance });
+        }
 
         /// <summary>起動中インスタンスを強制終了する</summary>
         private void InstanceKill_Click(object sender, RoutedEventArgs e)
@@ -3596,12 +4020,6 @@ namespace YukkuriMovieMaker4Hub
             dlg.ShowDialog();
         }
 
-        private void PortalPageSize_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            PortalCurrentPage = 1;
-            ApplyOnlinePluginFilter();
-        }
-
         private void PortalScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (e.NewSize.Width > 0)
@@ -3609,6 +4027,11 @@ namespace YukkuriMovieMaker4Hub
                 double availableWidth = e.NewSize.Width - 32;
                 int columns = Math.Max(1, (int)(availableWidth / 330));
                 PortalCardWidth = Math.Max(280, (availableWidth / columns) - 16);
+                if (columns != _portalColumnCount)
+                {
+                    _portalColumnCount = columns;
+                    RebuildPortalCardRows();
+                }
             }
         }
 
@@ -3623,12 +4046,16 @@ namespace YukkuriMovieMaker4Hub
 
         private void PortalCardCheck_Click(object sender, RoutedEventArgs e) => UpdatePortalSelectionBar();
 
-        private void PortalCardPrimaryAction_Click(object sender, RoutedEventArgs e)
+        private async void PortalCardPrimaryAction_Click(object sender, RoutedEventArgs e)
         {
             if (sender is FrameworkElement fe && fe.DataContext is PluginCatalogItem item)
             {
                 if (item.IsGitHub)
                 {
+                    if (!item.AllReleasesLoaded)
+                    {
+                        await EnsureReleaseDetailsLoadedAsync(item);
+                    }
                     var dlg = new VersionSelectDialog(item, this) { Owner = this };
                     dlg.ShowDialog();
                 }
@@ -3649,12 +4076,12 @@ namespace YukkuriMovieMaker4Hub
             {
                 if (plugin.IsDirectDownloadSupported)
                 {
-                    // 更新時は、必ず最新リリースを取得して先頭バージョンを選択する
+                    // 更新時は、ダウンロード可能な最新リリースを選択する
                     if (plugin.Releases.Count == 0)
                     {
                         await LoadReleaseDetails(plugin);
                     }
-                    plugin.SelectedVersion = plugin.Releases.FirstOrDefault();
+                    plugin.SelectedVersion = GetLatestDownloadableRelease(plugin) ?? plugin.Releases.FirstOrDefault();
                     await ExecuteDirectDownloadAsync(plugin);
                 }
                 else if (!string.IsNullOrEmpty(plugin.BestSiteUrl))
@@ -3676,27 +4103,6 @@ namespace YukkuriMovieMaker4Hub
                 dialog.ShowDialog();
             }
         }
-
-        private void PortalFirstPage_Click(object sender, RoutedEventArgs e) => PortalCurrentPage = 1;
-        private void PortalPrevPage_Click(object sender, RoutedEventArgs e)
-        {
-            if (PortalCurrentPage > 1) PortalCurrentPage--;
-        }
-
-        private void PageNumberBox_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter && sender is TextBox tb && int.TryParse(tb.Text, out int p))
-            {
-                PortalCurrentPage = Math.Clamp(p, 1, Math.Max(1, PortalTotalPages));
-            }
-        }
-
-        private void PortalNextPage_Click(object sender, RoutedEventArgs e)
-        {
-            if (PortalCurrentPage < PortalTotalPages) PortalCurrentPage++;
-        }
-
-        private void PortalLastPage_Click(object sender, RoutedEventArgs e) => PortalCurrentPage = Math.Max(1, PortalTotalPages);
 
         private void PortalDeselectCurrentPage_Click(object sender, RoutedEventArgs e)
         {
@@ -3757,7 +4163,6 @@ namespace YukkuriMovieMaker4Hub
                 await ExecuteDownload(plugin, SelectedInstance, progressWindow, false);
                 progressWindow.UpdateStatus($"{SelectedInstance.Name}/{plugin.Name}", 100, "1/1", completed: true);
                 RefreshLocalPlugins();
-                ApplyOnlinePluginFilter();
             }
             catch (Exception ex)
             {
@@ -3811,7 +4216,7 @@ namespace YukkuriMovieMaker4Hub
                             await LoadReleaseDetails(plugin);
                         }
 
-                        plugin.SelectedVersion = plugin.Releases.FirstOrDefault();
+                        plugin.SelectedVersion = GetLatestDownloadableRelease(plugin) ?? plugin.Releases.FirstOrDefault();
 
                         if (plugin.SelectedVersion != null)
                         {

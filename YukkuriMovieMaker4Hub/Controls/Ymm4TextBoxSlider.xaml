@@ -1,0 +1,78 @@
+<UserControl x:Class="YukkuriMovieMaker4Hub.Controls.Ymm4TextBoxSlider"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             Focusable="False"
+             FocusVisualStyle="{x:Null}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition x:Name="UnitColumn" Width="20"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBox x:Name="PART_TextBox"
+                 Grid.Column="0"
+                 Width="{Binding TextBoxWidth, ElementName=Root}"
+                 HorizontalAlignment="Stretch"
+                 VerticalAlignment="Stretch"
+                 HorizontalContentAlignment="Right"
+                 VerticalContentAlignment="Center"
+                 Padding="4,0"
+                 GotFocus="TextBox_GotFocus"
+                 LostFocus="TextBox_LostFocus"
+                 PreviewKeyDown="TextBox_PreviewKeyDown"
+                 KeyDown="TextBox_KeyDown"
+                 PreviewMouseUp="TextBox_PreviewMouseUp"
+                 PreviewMouseWheel="TextBox_PreviewMouseWheel"/>
+
+        <Viewbox x:Name="UnitViewbox"
+                 Grid.Column="1"
+                 StretchDirection="DownOnly"
+                 Margin="2,1,2,1"
+                 HorizontalAlignment="Left"
+                 VerticalAlignment="Center">
+            <TextBlock x:Name="UnitText"
+                       Text="{Binding Unit, ElementName=Root}"
+                       Foreground="{DynamicResource TextBrush}"
+                       FontSize="12"
+                       Padding="0"
+                       Margin="0"/>
+        </Viewbox>
+
+        <Slider x:Name="PART_Slider"
+                Grid.Column="2"
+                Orientation="Horizontal"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Stretch"
+                Focusable="False"
+                IsSnapToTickEnabled="True"
+                Minimum="{Binding Min, ElementName=Root}"
+                Maximum="{Binding Max, ElementName=Root}"
+                TickFrequency="{Binding Delta, ElementName=Root}"
+                SmallChange="{Binding Delta, ElementName=Root}"
+                LargeChange="{Binding Delta, ElementName=Root}"
+                Value="{Binding Value, ElementName=Root, Mode=OneWay}"
+                IsEnabledChanged="Slider_IsEnabledChanged"
+                PreviewMouseDown="Slider_PreviewMouseDown"
+                PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"
+                PreviewMouseMove="Slider_PreviewMouseMove"
+                PreviewMouseUp="Slider_PreviewMouseUp"
+                PreviewMouseWheel="Slider_PreviewMouseWheel"
+                LostMouseCapture="Slider_LostMouseCapture"/>
+
+        <Canvas x:Name="ArrowCanvas"
+                Grid.Column="2"
+                IsHitTestVisible="False"
+                ClipToBounds="False">
+            <Viewbox x:Name="PART_Arrow"
+                     Width="20"
+                     Height="20"
+                     Margin="-10,-10,0,0"
+                     Visibility="Collapsed">
+                <Path Data="M6.45,17.45L1,12L6.45,6.55L7.86,7.96L4.83,11H19.17L16.14,7.96L17.55,6.55L23,12L17.55,17.45L16.14,16.04L19.17,13H4.83L7.86,16.04L6.45,17.45Z"
+                      Fill="{DynamicResource TextBrush}"/>
+            </Viewbox>
+        </Canvas>
+    </Grid>
+</UserControl>

@@ -313,7 +313,7 @@
 <data name="SelectIconTitle" xml:space="preserve"><value>اختر صورة الأيقونة</value></data>
 <data name="Complete" xml:space="preserve"><value>مكتمل</value></data>
 <data name="Cancelled" xml:space="preserve"><value>تم الإلغاء</value></data>
-<data name="StartingUp" xml:space="preserve"><value>Iniciando</value></data>
+<data name="StartingUp" xml:space="preserve"><value>جارٍ البدء</value></data>
 <data name="ForceKillInstance" xml:space="preserve"><value>إنهاء قسري</value></data>
 <data name="RemoveFromQueue" xml:space="preserve"><value>إزالة من قائمة الانتظار</value></data>
 <data name="SelectPluginToRemoveFromQueue" xml:space="preserve"><value>الرجاء تحديد مكون إضافي للإزالة</value></data>
@@ -600,4 +600,20 @@
 <data name="SettingDesc_Settings_VideoEffectList" xml:space="preserve"><value>ترتيب قائمة المؤثرات المرئية</value></data>
 <data name="CheckSelectedRangeTooltip" xml:space="preserve"><value>تحديد العناصر المحددة</value></data>
 <data name="SettingDesc_Plugin_Community_Effect_Video_Container_EffectTab" xml:space="preserve"><value>إعدادات تبويب تأثير الحاوية</value></data>
+<data name="UpdateAll" xml:space="preserve"><value>تحديث الكل</value></data>
+<data name="UpdateAllCount" xml:space="preserve"><value>تحديث الكل ({0})</value></data>
+<data name="UpdateAllTooltip" xml:space="preserve"><value>تحديث جميع الإضافات التي تتوفر لها تحديثات إلى أحدث إصدار</value></data>
+<data name="UpdateAllConfirm" xml:space="preserve"><value>هل تريد تحديث {0} من الإضافات إلى أحدث إصدار؟\n\n{1}</value></data>
+<data name="NoPluginsToUpdate" xml:space="preserve"><value>لا توجد إضافات تتوفر لها تحديثات.</value></data>
+<data name="AndMoreItems" xml:space="preserve"><value>…و {0} أخرى</value></data>
+<data name="WaveType" xml:space="preserve"><value>شكل موجي</value></data>
+<data name="SplashAppName" xml:space="preserve"><value>YukkuriMovieMaker4Hub</value></data>
+<data name="FetchingPluginInfo" xml:space="preserve"><value>جارٍ جلب معلومات الإضافات</value></data>
+<data name="FetchingPluginInfoProgress" xml:space="preserve"><value>جارٍ جلب معلومات الإضافات ({0}/{1})</value></data>
+<data name="ChangeVersion" xml:space="preserve"><value>تغيير الإصدار</value></data>
+<data name="ChangeVersionTooltip" xml:space="preserve"><value>اختر إصدارًا مختلفًا للتثبيت</value></data>
+<data name="VersionActionColumn" xml:space="preserve"><value>تحديث / إصدار</value></data>
+<data name="MatchYmm4Theme" xml:space="preserve"><value>مطابقة YMM4</value></data>
+<data name="LinkedInstance" xml:space="preserve"><value>المثيل المرتبط</value></data>
+<data name="LinkedInstanceTooltip" xml:space="preserve"><value>تطبيق إعدادات المظهر (بما في ذلك إضافات المظهر) من المثيل المحدد</value></data>
 </root>

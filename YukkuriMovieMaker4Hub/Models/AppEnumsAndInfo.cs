@@ -5,7 +5,8 @@ namespace YukkuriMovieMaker4Hub
         Windows,
         Light,
         Dark,
-        Black
+        Black,
+        Ymm4
     }
 
     public enum PluginLocalStatus
