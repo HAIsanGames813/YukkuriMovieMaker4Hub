@@ -134,7 +134,7 @@ namespace YukkuriMovieMaker4Hub
             string displayName = string.IsNullOrWhiteSpace(NameTextBox.Text) ? _instance.Name : NameTextBox.Text.Trim();
             var confirm = ThemedMessageBox.Show(
                 this,
-                string.Format(Translate.Ymm4VersionChangeConfirm, displayName, edition, currentVerText, targetVersion),
+                string.Format(Translate.Ymm4VersionChangeConfirm.Replace("\\n", "\n"), displayName, edition, currentVerText, targetVersion),
                 Translate.Ymm4UpdatingTitle,
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);

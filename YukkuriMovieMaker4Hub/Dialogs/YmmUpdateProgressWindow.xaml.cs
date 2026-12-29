@@ -74,7 +74,7 @@ namespace YukkuriMovieMaker4Hub
                 {
                     var result = ThemedMessageBox.Show(
                         this,
-                        string.Format(Translate.Ymm4RunningWaitConfirm, _instance.Name),
+                        string.Format(Translate.Ymm4RunningWaitConfirm.Replace("\\n", "\n"), _instance.Name),
                         Translate.Ymm4UpdatingTitle,
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Warning);
@@ -148,7 +148,7 @@ namespace YukkuriMovieMaker4Hub
                 FinishUi(ex.Message, UpdateProgressBar.Value);
                 ThemedMessageBox.Show(
                     this,
-                    string.Format(Translate.Ymm4UpdateFailed, ex.Message),
+                    string.Format(Translate.Ymm4UpdateFailed.Replace("\\n", "\n"), ex.Message),
                     Translate.ErrorTitle,
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
