@@ -232,7 +232,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.InstallFailedWithError, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(string.Format(Translate.InstallFailedWithError.Replace("\\n", "\n"), ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 ResetUi();
             }
         }

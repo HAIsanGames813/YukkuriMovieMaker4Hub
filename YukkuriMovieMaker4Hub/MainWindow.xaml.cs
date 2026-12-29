@@ -740,7 +740,7 @@ namespace YukkuriMovieMaker4Hub
             {
                 if (isManual)
                 {
-                    MessageBox.Show(string.Format(Translate.HubUpdateCheckFailed, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(string.Format(Translate.HubUpdateCheckFailed.Replace("\\n", "\n"), ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -785,7 +785,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.HubUpdateExecutionFailed, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(string.Format(Translate.HubUpdateExecutionFailed.Replace("\\n", "\n"), ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -1228,7 +1228,7 @@ namespace YukkuriMovieMaker4Hub
             if (SelectedInstance != null && !string.IsNullOrEmpty(SelectedInstance.ExePath))
             {
                 var result = MessageBox.Show(
-                    string.Format(Translate.DeleteInstanceConfirm, SelectedInstance.Name),
+                    string.Format(Translate.DeleteInstanceConfirm.Replace("\\n", "\n"), SelectedInstance.Name),
                     Translate.DeleteInstanceTitle,
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
