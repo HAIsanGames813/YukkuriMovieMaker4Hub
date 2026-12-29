@@ -143,6 +143,19 @@ namespace YukkuriMovieMaker4Hub
 
         public string GetLocalVersion()
         {
+            if (!string.IsNullOrEmpty(ExePath) && File.Exists(ExePath))
+            {
+                try
+                {
+                    var fvi = System.Diagnostics.FileVersionInfo.GetVersionInfo(ExePath);
+                    if (!string.IsNullOrWhiteSpace(fvi.FileVersion) && Version.TryParse(fvi.FileVersion, out var v))
+                    {
+                        return v.ToString();
+                    }
+                }
+                catch { }
+            }
+
             try
             {
                 string settingsPath = Path.Combine(RootDirectory, "user", "setting");

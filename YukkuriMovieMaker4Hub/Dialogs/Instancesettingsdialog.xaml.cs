@@ -1,7 +1,10 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace YukkuriMovieMaker4Hub
@@ -9,6 +12,9 @@ namespace YukkuriMovieMaker4Hub
     public partial class InstanceSettingsDialog : Window
     {
         private readonly InstanceInfo _instance;
+        private CancellationTokenSource? _versionLoadCts;
+        private List<Version> _availableVersions = new();
+        private bool _isLite;
 
         public InstanceSettingsDialog(InstanceInfo instance)
         {
@@ -19,9 +25,152 @@ namespace YukkuriMovieMaker4Hub
             NameTextBox.Text = instance.Name;
             ExePathTextBox.Text = instance.ExePath;
             IconPathTextBox.Text = instance.IconPath ?? string.Empty;
+
+            Loaded += InstanceSettingsDialog_Loaded;
+            Closed += (_, _) =>
+            {
+                _versionLoadCts?.Cancel();
+                _versionLoadCts?.Dispose();
+                _versionLoadCts = null;
+            };
         }
 
-        private void BrowseExe_Click(object sender, RoutedEventArgs e)
+        private async void InstanceSettingsDialog_Loaded(object sender, RoutedEventArgs e)
+        {
+            await LoadVersionsAsync(ExePathTextBox.Text.Trim());
+        }
+
+        private async Task LoadVersionsAsync(string exePath)
+        {
+            _versionLoadCts?.Cancel();
+            _versionLoadCts?.Dispose();
+            _versionLoadCts = new CancellationTokenSource();
+            var ct = _versionLoadCts.Token;
+
+            VersionComboBox.ItemsSource = null;
+            VersionComboBox.IsEnabled = false;
+            ApplyVersionButton.IsEnabled = false;
+
+            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+            {
+                CurrentVersionInfoText.Text = string.Empty;
+                return;
+            }
+
+            string rootDir = Path.GetDirectoryName(exePath) ?? string.Empty;
+            _isLite = Ymm4UpdaterService.DetectIsLite(rootDir);
+            string edition = Ymm4UpdaterService.GetEditionName(_isLite);
+            string currentVerText = GetVersionFromExeOrInstance(exePath);
+            CurrentVersionInfoText.Text = $"{string.Format(Translate.Ymm4CurrentVersionInfo, currentVerText, edition)}  -  {Translate.Ymm4LoadingVersions}";
+
+            try
+            {
+                var versions = await Ymm4UpdaterService.GetVersionListAsync(_isLite, ct);
+                if (ct.IsCancellationRequested) return;
+
+                _availableVersions = versions;
+                VersionComboBox.ItemsSource = versions;
+
+                if (Version.TryParse(currentVerText, out var currentV) && versions.Contains(currentV))
+                {
+                    VersionComboBox.SelectedItem = currentV;
+                }
+                else if (versions.Count > 0)
+                {
+                    VersionComboBox.SelectedIndex = 0;
+                }
+
+                VersionComboBox.IsEnabled = versions.Count > 0;
+                ApplyVersionButton.IsEnabled = versions.Count > 0;
+                CurrentVersionInfoText.Text = string.Format(Translate.Ymm4CurrentVersionInfo, currentVerText, edition);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                if (!ct.IsCancellationRequested)
+                {
+                    CurrentVersionInfoText.Text = string.Format(Translate.Ymm4VersionLoadFailed, ex.Message);
+                }
+            }
+        }
+
+        private string GetVersionFromExeOrInstance(string exePath)
+        {
+            if (File.Exists(exePath))
+            {
+                try
+                {
+                    var fvi = System.Diagnostics.FileVersionInfo.GetVersionInfo(exePath);
+                    if (!string.IsNullOrWhiteSpace(fvi.FileVersion) && Version.TryParse(fvi.FileVersion, out var v))
+                    {
+                        return v.ToString();
+                    }
+                }
+                catch { }
+            }
+            return _instance.GetLocalVersion();
+        }
+
+        private void ApplyVersion_Click(object sender, RoutedEventArgs e)
+        {
+            if (VersionComboBox.SelectedItem is not Version targetVersion) return;
+
+            string exePath = ExePathTextBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath)) return;
+
+            string currentVerText = GetVersionFromExeOrInstance(exePath);
+            if (Version.TryParse(currentVerText, out var currentV) && currentV == targetVersion)
+            {
+                ThemedMessageBox.Show(
+                    this,
+                    string.Format(Translate.Ymm4SameVersion, targetVersion),
+                    Translate.InformationTitle,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            string edition = Ymm4UpdaterService.GetEditionName(_isLite);
+            string displayName = string.IsNullOrWhiteSpace(NameTextBox.Text) ? _instance.Name : NameTextBox.Text.Trim();
+            var confirm = ThemedMessageBox.Show(
+                this,
+                string.Format(Translate.Ymm4VersionChangeConfirm, displayName, edition, currentVerText, targetVersion),
+                Translate.Ymm4UpdatingTitle,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm != MessageBoxResult.Yes) return;
+
+            // 現在のパス変更も反映した一時インスタンス情報で適用
+            var targetInstance = string.Equals(exePath, _instance.ExePath, StringComparison.OrdinalIgnoreCase)
+                ? _instance
+                : new InstanceInfo { Name = displayName, ExePath = exePath };
+
+            var progressWin = new YmmUpdateProgressWindow(
+                targetInstance,
+                targetVersion,
+                _isLite,
+                LaunchAfterUpdateCheckBox.IsChecked == true)
+            {
+                Owner = this
+            };
+            progressWin.ShowDialog();
+
+            if (progressWin.Succeeded)
+            {
+                string updatedVerText = progressWin.LaunchedExternalUpdater
+                    ? targetVersion.ToString()
+                    : GetVersionFromExeOrInstance(exePath);
+                CurrentVersionInfoText.Text = string.Format(Translate.Ymm4CurrentVersionInfo, updatedVerText, edition);
+
+                if (Version.TryParse(updatedVerText, out var updatedV) && _availableVersions.Count > 0)
+                {
+                    _instance.HasUpdate = _availableVersions[0] > updatedV;
+                }
+            }
+        }
+
+        private async void BrowseExe_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new OpenFileDialog
             {
@@ -31,6 +180,7 @@ namespace YukkuriMovieMaker4Hub
             if (dialog.ShowDialog() == true)
             {
                 ExePathTextBox.Text = dialog.FileName;
+                await LoadVersionsAsync(dialog.FileName);
             }
         }
 
@@ -58,7 +208,7 @@ namespace YukkuriMovieMaker4Hub
 
             if (instances.Count == 0)
             {
-                MessageBox.Show(Translate.NoOtherInstance, Translate.InformationTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                ThemedMessageBox.Show(Translate.NoOtherInstance, Translate.InformationTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -66,7 +216,7 @@ namespace YukkuriMovieMaker4Hub
             if (dlg.ShowDialog() == true && dlg.SelectedFiles.Count > 0)
             {
                 CopySettingsFiles(dlg.SelectedFiles, dlg.SourceExePath, ExePathTextBox.Text);
-                MessageBox.Show(string.Format(Translate.InheritComplete, dlg.SelectedFiles.Count), Translate.Complete, MessageBoxButton.OK, MessageBoxImage.Information);
+                ThemedMessageBox.Show(string.Format(Translate.InheritComplete, dlg.SelectedFiles.Count), Translate.Complete, MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -86,7 +236,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.InheritFailed, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ThemedMessageBox.Show(string.Format(Translate.InheritFailed, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

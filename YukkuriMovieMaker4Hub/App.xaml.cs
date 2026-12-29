@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Threading;
 using System.Windows;
@@ -86,7 +86,7 @@ namespace YukkuriMovieMaker4Hub
             catch (Exception ex)
             {
                 try { splash.Close(); } catch { }
-                MessageBox.Show(ex.Message, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ThemedMessageBox.Show(ex.Message, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
             }
         }

@@ -37,12 +37,12 @@ namespace YukkuriMovieMaker4Hub
         {
             if (!SelectedPlugins.Any())
             {
-                MessageBox.Show(Translate.BulkDownloadInstance);
+                ThemedMessageBox.Show(Translate.BulkDownloadInstance);
                 return;
             }
             if (!SelectedInstances.Any())
             {
-                MessageBox.Show(Translate.BulkDownloadSelectInstance);
+                ThemedMessageBox.Show(Translate.BulkDownloadSelectInstance);
                 return;
             }
             this.DialogResult = true;

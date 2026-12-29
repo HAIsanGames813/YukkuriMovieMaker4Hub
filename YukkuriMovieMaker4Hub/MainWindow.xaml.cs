@@ -553,25 +553,8 @@ namespace YukkuriMovieMaker4Hub
 
         private void ShowUpdateInfo_Click(object sender, RoutedEventArgs e)
         {
-            if (SelectedInstance == null) return;
-
-            Version.TryParse(SelectedInstance.GetLocalVersion(), out var localV);
-            var latestVersion = _ymmUpdates.Count > 0 ? _ymmUpdates[0].Version : null;
-            var filteredUpdates = _ymmUpdates
-                .Where(u => u.Version > localV && (latestVersion == null || u.Version <= latestVersion))
-                .ToList();
-
-            if (filteredUpdates.Count == 0) return;
-
-            var dlg = new YmmUpdateDialog(
-                instanceName: SelectedInstance.Name,
-                localVersion: SelectedInstance.GetLocalVersion() ?? "?",
-                latestVersion: latestVersion,
-                updates: filteredUpdates)
-            {
-                Owner = this
-            };
-            dlg.ShowDialog();
+            if (SelectedInstance == null || !SelectedInstance.IsRealInstance) return;
+            ShowUpdateInfoForInstance(SelectedInstance);
         }
 
 
@@ -728,19 +711,19 @@ namespace YukkuriMovieMaker4Hub
                     }
                     else if (isManual)
                     {
-                        MessageBox.Show(string.Format(Translate.HubAlreadyLatest, HubVersion), Translate.UpdateCheckTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                        ThemedMessageBox.Show(string.Format(Translate.HubAlreadyLatest, HubVersion), Translate.UpdateCheckTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                 }
                 else if (isManual)
                 {
-                    MessageBox.Show(Translate.LatestInfoFetchFailed, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    ThemedMessageBox.Show(Translate.LatestInfoFetchFailed, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
             catch (Exception ex)
             {
                 if (isManual)
                 {
-                    MessageBox.Show(string.Format(Translate.HubUpdateCheckFailed, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                    ThemedMessageBox.Show(string.Format(Translate.HubUpdateCheckFailed, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -772,7 +755,7 @@ namespace YukkuriMovieMaker4Hub
 
                         if (!string.IsNullOrEmpty(downloadUrl) && !string.IsNullOrEmpty(fileName))
                         {
-                            var r = MessageBox.Show(string.Format(Translate.HubUpdateExecuteConfirm, latestTag), Translate.HubUpdateExecuteTitle, MessageBoxButton.YesNo, MessageBoxImage.Question);
+                            var r = ThemedMessageBox.Show(string.Format(Translate.HubUpdateExecuteConfirm, latestTag), Translate.HubUpdateExecuteTitle, MessageBoxButton.YesNo, MessageBoxImage.Question);
                             if (r == MessageBoxResult.Yes)
                             {
                                 await DownloadAndExecuteUpdateAsync(downloadUrl, fileName);
@@ -781,11 +764,11 @@ namespace YukkuriMovieMaker4Hub
                         }
                     }
                 }
-                MessageBox.Show(Translate.NoDownloadAsset, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(Translate.NoDownloadAsset, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.HubUpdateExecutionFailed, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ThemedMessageBox.Show(string.Format(Translate.HubUpdateExecutionFailed, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -818,7 +801,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"{Translate.DownloadError}\r\n{ex.Message}", Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ThemedMessageBox.Show($"{Translate.DownloadError}\r\n{ex.Message}", Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -1120,7 +1103,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (UnauthorizedAccessException)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     Translate.AccessDenied + " " + Translate.AdminPrivilegeRequired,
                     "Error",
                     MessageBoxButton.OK,
@@ -1128,7 +1111,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Save Error: {ex.Message}");
+                ThemedMessageBox.Show($"Save Error: {ex.Message}");
             }
         }
 
@@ -1219,7 +1202,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.AddInstanceFailed, ex.Message));
+                ThemedMessageBox.Show(string.Format(Translate.AddInstanceFailed, ex.Message));
             }
         }
 
@@ -1227,7 +1210,7 @@ namespace YukkuriMovieMaker4Hub
         {
             if (SelectedInstance != null && !string.IsNullOrEmpty(SelectedInstance.ExePath))
             {
-                var result = MessageBox.Show(
+                var result = ThemedMessageBox.Show(
                     string.Format(Translate.DeleteInstanceConfirm, SelectedInstance.Name),
                     Translate.DeleteInstanceTitle,
                     MessageBoxButton.YesNo,
@@ -1580,7 +1563,7 @@ namespace YukkuriMovieMaker4Hub
             catch (Exception ex)
             {
                 if (retryUntilSuccess) throw;
-                MessageBox.Show(Translate.PortalLoadFailed + ex.Message);
+                ThemedMessageBox.Show(Translate.PortalLoadFailed + ex.Message);
             }
             finally
             {
@@ -1788,7 +1771,7 @@ namespace YukkuriMovieMaker4Hub
             {
                 if (SelectedInstance == null)
                 {
-                    MessageBox.Show(Translate.SelectInstance);
+                    ThemedMessageBox.Show(Translate.SelectInstance);
                     return;
                 }
 
@@ -1928,14 +1911,14 @@ namespace YukkuriMovieMaker4Hub
                 if (!string.IsNullOrEmpty(url))
                 {
                     try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-                    catch (Exception ex) { MessageBox.Show(Translate.OpenLinkFailed + ex.Message); }
+                    catch (Exception ex) { ThemedMessageBox.Show(Translate.OpenLinkFailed + ex.Message); }
                 }
                 return;
             }
 
             if (!plugin.IsEnabled || plugin.Releases == null || plugin.Releases.Count == 0)
             {
-                MessageBox.Show(Translate.SkipNoRelease, Translate.SkipTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(Translate.SkipNoRelease, Translate.SkipTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -2350,7 +2333,7 @@ namespace YukkuriMovieMaker4Hub
             if (sender is Button btn && btn.Tag is string url && !string.IsNullOrEmpty(url))
             {
                 try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-                catch (Exception ex) { MessageBox.Show(Translate.OpenLinkFailed + ex.Message); }
+                catch (Exception ex) { ThemedMessageBox.Show(Translate.OpenLinkFailed + ex.Message); }
             }
         }
 
@@ -2360,7 +2343,7 @@ namespace YukkuriMovieMaker4Hub
             var url = SelectedOnlinePlugin?.BestSiteUrl;
             if (string.IsNullOrEmpty(url)) return;
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-            catch (Exception ex) { MessageBox.Show(Translate.OpenLinkFailed + ex.Message); }
+            catch (Exception ex) { ThemedMessageBox.Show(Translate.OpenLinkFailed + ex.Message); }
         }
 
         private void RefreshLocalPlugins()
@@ -2522,7 +2505,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Translate.LoadError + ex.Message);
+                ThemedMessageBox.Show(Translate.LoadError + ex.Message);
             }
 
             _allLocalPlugins = newLocalPlugins;
@@ -2586,7 +2569,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.CentralInfoUpdateFailed, ex.Message));
+                ThemedMessageBox.Show(string.Format(Translate.CentralInfoUpdateFailed, ex.Message));
             }
         }
 
@@ -2606,7 +2589,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.CentralInfoSaveFailed, ex.Message));
+                ThemedMessageBox.Show(string.Format(Translate.CentralInfoSaveFailed, ex.Message));
             }
         }
 
@@ -2686,7 +2669,7 @@ namespace YukkuriMovieMaker4Hub
 
             if (processes.Length == 0) return true;
 
-            if (MessageBox.Show(Translate.ExitYmm4ForPlugin, Translate.Confirm, MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            if (ThemedMessageBox.Show(Translate.ExitYmm4ForPlugin, Translate.Confirm, MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             {
                 foreach (var p in processes) { try { p.CloseMainWindow(); if (!p.WaitForExit(3000)) p.Kill(); } catch { } }
                 return true;
@@ -2728,7 +2711,7 @@ namespace YukkuriMovieMaker4Hub
 
             if (!isDirectory && !isFile)
             {
-                MessageBox.Show($"{Translate.TargetNotFound}\r\n{currentPath}");
+                ThemedMessageBox.Show($"{Translate.TargetNotFound}\r\n{currentPath}");
                 return;
             }
 
@@ -2816,7 +2799,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"{Translate.RenameError}\r\n{ex.Message}");
+                ThemedMessageBox.Show($"{Translate.RenameError}\r\n{ex.Message}");
             }
         }
 
@@ -2846,7 +2829,7 @@ namespace YukkuriMovieMaker4Hub
                     RemoveFromCentralPluginsInfo(SelectedInstance.PluginDirectory, actualName);
                 }
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message); }
+            catch (Exception ex) { ThemedMessageBox.Show(ex.Message); }
         }
 
         // 統合info.jsonからプラグインエントリを削除するヘルパーメソッド
@@ -2868,7 +2851,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.CentralInfoDeleteFailed, ex.Message));
+                ThemedMessageBox.Show(string.Format(Translate.CentralInfoDeleteFailed, ex.Message));
             }
         }
 
@@ -2967,11 +2950,11 @@ namespace YukkuriMovieMaker4Hub
         {
             if (SelectedInstance == null || string.IsNullOrEmpty(SelectedInstance.PluginDirectory))
             {
-                MessageBox.Show(Translate.InstanceNotSelected);
+                ThemedMessageBox.Show(Translate.InstanceNotSelected);
                 return;
             }
 
-            var result = MessageBox.Show(
+            var result = ThemedMessageBox.Show(
                 Translate.RegenerateConfirm,
                 Translate.Confirm,
                 MessageBoxButton.YesNo,
@@ -3056,13 +3039,13 @@ namespace YukkuriMovieMaker4Hub
                 // 統合info.jsonを保存
                 SaveCentralPluginsInfo(SelectedInstance.PluginDirectory, pluginsInfo);
 
-                MessageBox.Show(string.Format(Translate.RegenerateSuccess, pluginsInfo.Plugins.Count));
+                ThemedMessageBox.Show(string.Format(Translate.RegenerateSuccess, pluginsInfo.Plugins.Count));
 
                 RefreshLocalPlugins();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.RegenerateFailed, ex.Message));
+                ThemedMessageBox.Show(string.Format(Translate.RegenerateFailed, ex.Message));
             }
         }
 
@@ -3073,11 +3056,11 @@ namespace YukkuriMovieMaker4Hub
                 // プラグインポータルを再読み込み
                 await LoadOnlinePlugins(forceRefresh: true);
                 RefreshLocalPlugins();
-                MessageBox.Show(Translate.ReloadPortalSuccess);
+                ThemedMessageBox.Show(Translate.ReloadPortalSuccess);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.ReloadPortalFailed, ex.Message));
+                ThemedMessageBox.Show(string.Format(Translate.ReloadPortalFailed, ex.Message));
             }
         }
 
@@ -3093,12 +3076,12 @@ namespace YukkuriMovieMaker4Hub
                 }
                 else
                 {
-                    MessageBox.Show(Translate.PluginFolderNotFound);
+                    ThemedMessageBox.Show(Translate.PluginFolderNotFound);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.FolderOpenError, ex.Message));
+                ThemedMessageBox.Show(string.Format(Translate.FolderOpenError, ex.Message));
             }
         }
 
@@ -3115,12 +3098,12 @@ namespace YukkuriMovieMaker4Hub
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(string.Format(Translate.FolderOpenError, ex.Message));
+                        ThemedMessageBox.Show(string.Format(Translate.FolderOpenError, ex.Message));
                     }
                 }
                 else
                 {
-                    MessageBox.Show(Translate.PluginFolderNotFound);
+                    ThemedMessageBox.Show(Translate.PluginFolderNotFound);
                 }
             }
         }
@@ -3167,12 +3150,12 @@ namespace YukkuriMovieMaker4Hub
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(string.Format(Translate.FolderOpenError, ex.Message));
+                        ThemedMessageBox.Show(string.Format(Translate.FolderOpenError, ex.Message));
                     }
                 }
                 else
                 {
-                    MessageBox.Show(Translate.FolderNotFound);
+                    ThemedMessageBox.Show(Translate.FolderNotFound);
                 }
             }
         }
@@ -3378,7 +3361,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"{Translate.InheritFailed}\r\n{ex.Message}");
+                ThemedMessageBox.Show($"{Translate.InheritFailed}\r\n{ex.Message}");
             }
         }
         private void AddProjectDir_Click(object sender, RoutedEventArgs e)
@@ -3461,7 +3444,7 @@ namespace YukkuriMovieMaker4Hub
 
             // 配布サイト動的フィルターの集計・更新
             var siteGroups = _allOnlinePlugins
-                .GroupBy(p => string.IsNullOrWhiteSpace(p.SiteTag) ? "その他" : p.SiteTag)
+                .GroupBy(p => string.IsNullOrWhiteSpace(p.SiteTag) ? Translate.Others : p.SiteTag)
                 .OrderByDescending(g => g.Count())
                 .ToList();
 
@@ -3540,7 +3523,7 @@ namespace YukkuriMovieMaker4Hub
                     // 配布サイト動的フィルター
                     if (selectedSites != null)
                     {
-                        string tag = string.IsNullOrWhiteSpace(p.SiteTag) ? "その他" : p.SiteTag;
+                        string tag = string.IsNullOrWhiteSpace(p.SiteTag) ? Translate.Others : p.SiteTag;
                         if (!selectedSites.Contains(tag)) return false;
                     }
 
@@ -3616,8 +3599,8 @@ namespace YukkuriMovieMaker4Hub
 
         public string PortalSiteGitHubText => $"GitHub ({_allOnlinePlugins?.Count(p => p.IsGitHub) ?? 0})";
         public string PortalSiteBoothText => $"Booth ({_allOnlinePlugins?.Count(p => p.IsBooth) ?? 0})";
-        public string PortalSiteInfoText => string.Format(Translate.SiteItemCount, Translate.InformationSite, _allOnlinePlugins?.Count(p => p.SiteTag == "情報サイト") ?? 0);
-        public string PortalSiteOtherText => string.Format(Translate.SiteItemCount, Translate.Others, _allOnlinePlugins?.Count(p => !p.IsGitHub && !p.IsBooth && p.SiteTag != "情報サイト") ?? 0);
+        public string PortalSiteInfoText => string.Format(Translate.SiteItemCount, Translate.InformationSite, _allOnlinePlugins?.Count(p => p.SiteTag == Translate.InformationSite) ?? 0);
+        public string PortalSiteOtherText => string.Format(Translate.SiteItemCount, Translate.Others, _allOnlinePlugins?.Count(p => !p.IsGitHub && !p.IsBooth && p.SiteTag != Translate.InformationSite) ?? 0);
 
         private string _ymm4LatestVersionText = Translate.Ymm4LatestVersionLoading;
         public string Ymm4LatestVersionText
@@ -3918,14 +3901,14 @@ namespace YukkuriMovieMaker4Hub
         {
             if (SelectedInstance == null || string.IsNullOrEmpty(SelectedInstance.RootDirectory))
             {
-                MessageBox.Show(Translate.InstanceNotSelected, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(Translate.InstanceNotSelected, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             var targets = GetUpdatablePlugins();
             if (targets.Count == 0)
             {
-                MessageBox.Show(Translate.NoPluginsToUpdate, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Information);
+                ThemedMessageBox.Show(Translate.NoPluginsToUpdate, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -3941,7 +3924,7 @@ namespace YukkuriMovieMaker4Hub
             }
 
             var message = string.Format(Translate.UpdateAllConfirm.Replace("\\n", "\n"), targets.Count, string.Join("\n", previewLines));
-            if (MessageBox.Show(message, Translate.UpdateAll, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (ThemedMessageBox.Show(message, Translate.UpdateAll, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
             await ExecuteBulkDownload(targets, new List<InstanceInfo> { SelectedInstance });
@@ -3991,6 +3974,22 @@ namespace YukkuriMovieMaker4Hub
             try { Process.Start(new ProcessStartInfo("https://manjubox.net/ymm4/faq/plugin/list/") { UseShellExecute = true }); } catch { }
         }
 
+        /// <summary>起動タブのプラグイン更新通知／全更新ボタン。更新があれば全更新、なければ再確認する。</summary>
+        private async void PluginUpdateButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedInstance == null || !SelectedInstance.IsRealInstance) return;
+
+            if (HasPortalUpdates)
+            {
+                UpdateAllPlugins_Click(sender, e);
+                return;
+            }
+
+            await LoadOnlinePlugins(forceRefresh: true);
+            RefreshLocalPlugins();
+            UpdatePortalUpdateSummary();
+        }
+
         /// <summary>選択中インスタンスのYMM4アップデートを確認する。</summary>
         private async void CheckSelectedInstanceYmmUpdate_Click(object sender, RoutedEventArgs e)
         {
@@ -4005,7 +4004,8 @@ namespace YukkuriMovieMaker4Hub
         /// <summary>指定インスタンスのYMM4アップデート情報を表示する</summary>
         private void ShowUpdateInfoForInstance(InstanceInfo instance)
         {
-            Version.TryParse(instance.GetLocalVersion(), out var localV);
+            string localVersionText = instance.GetLocalVersion() ?? "?";
+            Version.TryParse(localVersionText, out var localV);
             var latestVersion = _ymmUpdates.Count > 0 ? _ymmUpdates[0].Version : null;
             var filteredUpdates = _ymmUpdates
                 .Where(u => u.Version > localV && (latestVersion == null || u.Version <= latestVersion))
@@ -4013,11 +4013,40 @@ namespace YukkuriMovieMaker4Hub
             if (filteredUpdates.Count == 0) return;
             var dlg = new YmmUpdateDialog(
                 instanceName: instance.Name,
-                localVersion: instance.GetLocalVersion() ?? "?",
+                localVersion: localVersionText,
                 latestVersion: latestVersion,
                 updates: filteredUpdates)
             { Owner = this };
-            dlg.ShowDialog();
+
+            if (dlg.ShowDialog() == true && dlg.ExecuteUpdate && latestVersion != null)
+            {
+                ExecuteYmm4Update(instance, latestVersion);
+            }
+        }
+
+        /// <summary>指定インスタンスのYMM4を指定バージョンへ更新／変更する</summary>
+        private void ExecuteYmm4Update(InstanceInfo instance, Version targetVersion)
+        {
+            if (!instance.IsRealInstance || !File.Exists(instance.ExePath)) return;
+
+            bool isLite = Ymm4UpdaterService.DetectIsLite(instance.RootDirectory);
+            var progressWin = new YmmUpdateProgressWindow(instance, targetVersion, isLite, launchAfterUpdate: false)
+            {
+                Owner = this
+            };
+            progressWin.ShowDialog();
+
+            if (progressWin.Succeeded)
+            {
+                var latestKnown = _ymmUpdates.Count > 0 ? _ymmUpdates[0].Version : targetVersion;
+                string updatedVerText = progressWin.LaunchedExternalUpdater
+                    ? targetVersion.ToString()
+                    : instance.GetLocalVersion();
+                if (Version.TryParse(updatedVerText, out var updatedV) && latestKnown != null)
+                {
+                    instance.HasUpdate = latestKnown > updatedV;
+                }
+            }
         }
 
         private void PortalScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -4133,7 +4162,7 @@ namespace YukkuriMovieMaker4Hub
         {
             if (SelectedInstance == null || string.IsNullOrEmpty(SelectedInstance.RootDirectory))
             {
-                MessageBox.Show(Translate.InstanceNotSelected, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(Translate.InstanceNotSelected, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -4150,7 +4179,7 @@ namespace YukkuriMovieMaker4Hub
 
             if (plugin.SelectedVersion == null)
             {
-                MessageBox.Show(Translate.ErrorNoDownloadVersion, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(Translate.ErrorNoDownloadVersion, Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -4167,7 +4196,7 @@ namespace YukkuriMovieMaker4Hub
             catch (Exception ex)
             {
                 progressWindow.Close();
-                MessageBox.Show(string.Format(Translate.DownloadError, ex.Message), Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Error);
+                ThemedMessageBox.Show(string.Format(Translate.DownloadError, ex.Message), Translate.Confirm, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -4177,7 +4206,7 @@ namespace YukkuriMovieMaker4Hub
             var selected = (_allOnlinePlugins ?? OnlinePlugins.ToList()).Where(p => p.IsSelected).ToList();
             if (selected.Count == 0)
             {
-                MessageBox.Show(Translate.SelectDownloadPlugin);
+                ThemedMessageBox.Show(Translate.SelectDownloadPlugin);
                 return;
             }
 

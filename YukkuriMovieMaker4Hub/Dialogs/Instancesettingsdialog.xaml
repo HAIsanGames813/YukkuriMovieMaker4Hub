@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:YukkuriMovieMaker4Hub"
         Title="YukkuriMovieMaker4Hub"
-        Height="360" Width="380" MinHeight="300" MinWidth="340"
+        Height="430" Width="420" MinHeight="360" MinWidth="360"
         Background="{DynamicResource ThemeBrush}"
         FontFamily="{DynamicResource AppFont}"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip">
@@ -51,6 +51,8 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <!-- インスタンス名 -->
@@ -84,6 +86,27 @@
                                   Data="M19,20H4C2.89,20 2,19.1 2,18V6C2,4.89 2.89,4 4,4H10L12,6H19A2,2 0 0,1 21,8H21L4,8V18L6.14,10H23.21L20.93,18.5C20.7,19.37 19.92,20 19,20Z"/>
                         </Button>
                     </Grid>
+
+                    <!-- YMM4 バージョン変更 -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static local:Translate.Ymm4VersionLabel}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                    <Grid Grid.Row="3" Grid.Column="1" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="VersionComboBox" Grid.Column="0" Height="26" IsEnabled="False" VerticalContentAlignment="Center"/>
+                        <Button x:Name="ApplyVersionButton" Grid.Column="1" Click="ApplyVersion_Click"
+                                Content="{x:Static local:Translate.Ymm4ApplyVersion}"
+                                IsEnabled="False" MinWidth="60" Padding="10,0" Height="26" Margin="4,0,0,0"/>
+                    </Grid>
+
+                    <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,0,0,8">
+                        <TextBlock x:Name="CurrentVersionInfoText" FontSize="11" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                        <CheckBox x:Name="LaunchAfterUpdateCheckBox"
+                                  Content="{x:Static local:Translate.Ymm4LaunchAfterUpdate}"
+                                  Foreground="{DynamicResource TextBrush}"
+                                  FontSize="11" Margin="0,4,0,0"/>
+                    </StackPanel>
                 </Grid>
 
                 <!-- データを引き継ぐボタン -->

@@ -616,4 +616,29 @@
 <data name="MatchYmm4Theme" xml:space="preserve"><value>مطابقة YMM4</value></data>
 <data name="LinkedInstance" xml:space="preserve"><value>المثيل المرتبط</value></data>
 <data name="LinkedInstanceTooltip" xml:space="preserve"><value>تطبيق إعدادات المظهر (بما في ذلك إضافات المظهر) من المثيل المحدد</value></data>
+<data name="Ymm4VersionLabel" xml:space="preserve"><value>الإصدار</value></data>
+<data name="Ymm4ApplyVersion" xml:space="preserve"><value>تطبيق</value></data>
+<data name="Ymm4UpdateNow" xml:space="preserve"><value>تحديث الآن</value></data>
+<data name="Ymm4EditionStandard" xml:space="preserve"><value>قياسي</value></data>
+<data name="Ymm4EditionLite" xml:space="preserve"><value>Lite</value></data>
+<data name="Ymm4LoadingVersions" xml:space="preserve"><value>جارٍ تحميل قائمة الإصدارات...</value></data>
+<data name="Ymm4VersionLoadFailed" xml:space="preserve"><value>فشل تحميل قائمة الإصدارات: {0}</value></data>
+<data name="Ymm4SameVersion" xml:space="preserve"><value>الإصدار نفسه (v{0}) مثبت بالفعل.</value></data>
+<data name="Ymm4VersionChangeConfirm" xml:space="preserve"><value>هل تريد تغيير {0} ({1})\nمن v{2} إلى v{3}؟\n\n* سيتم الاحتفاظ بمجلد user (الإعدادات، الإضافات، إلخ).</value></data>
+<data name="Ymm4RunningWaitConfirm" xml:space="preserve"><value>{0} قيد التشغيل حاليًا.\nيرجى إغلاق YMM4 لتطبيق التحديث.\n\nاضغط نعم بعد الإغلاق للمتابعة أو لا للإلغاء.</value></data>
+<data name="Ymm4UpdatingTitle" xml:space="preserve"><value>تحديث / تغيير إصدار YMM4</value></data>
+<data name="Ymm4GettingManifest" xml:space="preserve"><value>جارٍ جلب معلومات التحديث...</value></data>
+<data name="Ymm4ComparingFiles" xml:space="preserve"><value>جارٍ مقارنة الملفات ({0}/{1})</value></data>
+<data name="Ymm4DownloadingFile" xml:space="preserve"><value>جارٍ التنزيل ({0}/{1}): {2}</value></data>
+<data name="Ymm4ApplyingFiles" xml:space="preserve"><value>جارٍ تطبيق الملفات ({0}/{1}): {2}</value></data>
+<data name="Ymm4UpdateComplete" xml:space="preserve"><value>تم تحديث {0} إلى v{1}.</value></data>
+<data name="Ymm4UpdateFailed" xml:space="preserve"><value>فشل التحديث / تغيير الإصدار.\n{0}</value></data>
+<data name="Ymm4UpdateCancelled" xml:space="preserve"><value>تم إلغاء التحديث / تغيير الإصدار.</value></data>
+<data name="Ymm4LaunchAfterUpdate" xml:space="preserve"><value>تشغيل YMM4 بعد التحديث</value></data>
+<data name="Ymm4CurrentVersionInfo" xml:space="preserve"><value>الحالي: v{0} ({1})</value></data>
+<data name="Ymm4UpdateButtonTooltip" xml:space="preserve"><value>التحديث إلى أحدث إصدار</value></data>
+<data name="OkButton" xml:space="preserve"><value>موافق</value></data>
+<data name="YesButton" xml:space="preserve"><value>نعم</value></data>
+<data name="NoButton" xml:space="preserve"><value>لا</value></data>
+<data name="CheckPluginUpdates" xml:space="preserve"><value>التحقق من تحديثات الإضافات</value></data>
 </root>

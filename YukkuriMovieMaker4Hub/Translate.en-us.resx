@@ -616,4 +616,29 @@
 <data name="MatchYmm4Theme" xml:space="preserve"><value>Match YMM4</value></data>
 <data name="LinkedInstance" xml:space="preserve"><value>Linked Instance</value></data>
 <data name="LinkedInstanceTooltip" xml:space="preserve"><value>Apply theme settings (including theme plugins) from the selected instance</value></data>
+<data name="Ymm4VersionLabel" xml:space="preserve"><value>Version</value></data>
+<data name="Ymm4ApplyVersion" xml:space="preserve"><value>Apply</value></data>
+<data name="Ymm4UpdateNow" xml:space="preserve"><value>Update Now</value></data>
+<data name="Ymm4EditionStandard" xml:space="preserve"><value>Standard</value></data>
+<data name="Ymm4EditionLite" xml:space="preserve"><value>Lite</value></data>
+<data name="Ymm4LoadingVersions" xml:space="preserve"><value>Loading version list...</value></data>
+<data name="Ymm4VersionLoadFailed" xml:space="preserve"><value>Failed to load version list: {0}</value></data>
+<data name="Ymm4SameVersion" xml:space="preserve"><value>The same version (v{0}) is already installed.</value></data>
+<data name="Ymm4VersionChangeConfirm" xml:space="preserve"><value>Change {0} ({1})\nfrom v{2} to v{3}?\n\n* The user folder (settings, plugins, etc.) will be preserved.</value></data>
+<data name="Ymm4RunningWaitConfirm" xml:space="preserve"><value>{0} is currently running.\nPlease close YMM4 to apply the update.\n\nClick Yes after closing to continue, or No to cancel.</value></data>
+<data name="Ymm4UpdatingTitle" xml:space="preserve"><value>YMM4 Update / Change Version</value></data>
+<data name="Ymm4GettingManifest" xml:space="preserve"><value>Fetching update info...</value></data>
+<data name="Ymm4ComparingFiles" xml:space="preserve"><value>Comparing files ({0}/{1})</value></data>
+<data name="Ymm4DownloadingFile" xml:space="preserve"><value>Downloading ({0}/{1}): {2}</value></data>
+<data name="Ymm4ApplyingFiles" xml:space="preserve"><value>Applying files ({0}/{1}): {2}</value></data>
+<data name="Ymm4UpdateComplete" xml:space="preserve"><value>Updated {0} to v{1}.</value></data>
+<data name="Ymm4UpdateFailed" xml:space="preserve"><value>Failed to update / change version.\n{0}</value></data>
+<data name="Ymm4UpdateCancelled" xml:space="preserve"><value>Update / version change cancelled.</value></data>
+<data name="Ymm4LaunchAfterUpdate" xml:space="preserve"><value>Launch YMM4 after update</value></data>
+<data name="Ymm4CurrentVersionInfo" xml:space="preserve"><value>Current: v{0} ({1})</value></data>
+<data name="Ymm4UpdateButtonTooltip" xml:space="preserve"><value>Update to the latest version</value></data>
+<data name="OkButton" xml:space="preserve"><value>OK</value></data>
+<data name="YesButton" xml:space="preserve"><value>Yes</value></data>
+<data name="NoButton" xml:space="preserve"><value>No</value></data>
+<data name="CheckPluginUpdates" xml:space="preserve"><value>Check for plugin updates</value></data>
 </root>

@@ -110,7 +110,7 @@ namespace YukkuriMovieMaker4Hub
             string exePath = ExePathTextBox.Text.Trim();
             if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath))
             {
-                MessageBox.Show(Translate.ValidExePathRequired, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(Translate.ValidExePathRequired, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -139,7 +139,7 @@ namespace YukkuriMovieMaker4Hub
 
                 if (string.IsNullOrEmpty(downloadUrl))
                 {
-                    MessageBox.Show(Translate.DownloadUrlFailed, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                    ThemedMessageBox.Show(Translate.DownloadUrlFailed, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                     ResetUi();
                     return;
                 }
@@ -180,7 +180,7 @@ namespace YukkuriMovieMaker4Hub
 
                 if (Directory.Exists(finalDir))
                 {
-                    var r = MessageBox.Show(string.Format(Translate.FolderAlreadyExists, instanceFolderName), Translate.Confirm, MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    var r = ThemedMessageBox.Show(string.Format(Translate.FolderAlreadyExists, instanceFolderName), Translate.Confirm, MessageBoxButton.YesNo, MessageBoxImage.Question);
                     if (r != MessageBoxResult.Yes)
                     {
                         File.Delete(tempZipPath);
@@ -211,7 +211,7 @@ namespace YukkuriMovieMaker4Hub
 
                 if (string.IsNullOrEmpty(exePath))
                 {
-                    MessageBox.Show(Translate.ExeNotFound, Translate.WarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    ThemedMessageBox.Show(Translate.ExeNotFound, Translate.WarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                     ResetUi();
                     return;
                 }
@@ -232,7 +232,7 @@ namespace YukkuriMovieMaker4Hub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Translate.InstallFailedWithError, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ThemedMessageBox.Show(string.Format(Translate.InstallFailedWithError, ex.Message), Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 ResetUi();
             }
         }

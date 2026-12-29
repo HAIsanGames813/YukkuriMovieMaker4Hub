@@ -83,6 +83,13 @@
                 </StackPanel>
             </Button>
             <Button DockPanel.Dock="Right" Click="Close_Click" Content="{x:Static local:Translate.Close}" Width="80" Height="28" Cursor="Hand"/>
+            <Button x:Name="UpdateButton" DockPanel.Dock="Right" Click="Update_Click"
+                    Content="{x:Static local:Translate.Ymm4UpdateNow}"
+                    ToolTip="{x:Static local:Translate.Ymm4UpdateButtonTooltip}"
+                    Background="{DynamicResource AccentBrush}"
+                    Foreground="{DynamicResource AccentTextBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}"
+                    Padding="16,4" Height="28" Margin="0,0,8,0" Cursor="Hand"/>
         </DockPanel>
     </Grid>
 </Window>

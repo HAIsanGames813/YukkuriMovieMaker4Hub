@@ -616,4 +616,29 @@
 <data name="MatchYmm4Theme" xml:space="preserve"><value>YMM4に合わせる</value></data>
 <data name="LinkedInstance" xml:space="preserve"><value>リンクするインスタンス</value></data>
 <data name="LinkedInstanceTooltip" xml:space="preserve"><value>選択したインスタンスのテーマ設定（テーマ変更プラグインを含む）を反映します</value></data>
+<data name="Ymm4VersionLabel" xml:space="preserve"><value>バージョン</value></data>
+<data name="Ymm4ApplyVersion" xml:space="preserve"><value>変更</value></data>
+<data name="Ymm4UpdateNow" xml:space="preserve"><value>アップデートする</value></data>
+<data name="Ymm4EditionStandard" xml:space="preserve"><value>通常版</value></data>
+<data name="Ymm4EditionLite" xml:space="preserve"><value>Lite版</value></data>
+<data name="Ymm4LoadingVersions" xml:space="preserve"><value>バージョン一覧を取得中...</value></data>
+<data name="Ymm4VersionLoadFailed" xml:space="preserve"><value>バージョン一覧の取得に失敗しました: {0}</value></data>
+<data name="Ymm4SameVersion" xml:space="preserve"><value>すでに同じバージョン (v{0}) がインストールされています。</value></data>
+<data name="Ymm4VersionChangeConfirm" xml:space="preserve"><value>{0} ({1})\nv{2} → v{3} に変更しますか？\n\n※userフォルダ（設定・プラグイン等）は保持されます。</value></data>
+<data name="Ymm4RunningWaitConfirm" xml:space="preserve"><value>{0} が起動中です。\nファイルを適用するには YMM4 を終了してください。\n\n終了したら「はい」を押して続行します（「いいえ」で中止）。</value></data>
+<data name="Ymm4UpdatingTitle" xml:space="preserve"><value>YMM4 更新 / バージョン変更</value></data>
+<data name="Ymm4GettingManifest" xml:space="preserve"><value>更新情報を取得中...</value></data>
+<data name="Ymm4ComparingFiles" xml:space="preserve"><value>既存ファイルを比較中 ({0}/{1})</value></data>
+<data name="Ymm4DownloadingFile" xml:space="preserve"><value>ダウンロード中 ({0}/{1}): {2}</value></data>
+<data name="Ymm4ApplyingFiles" xml:space="preserve"><value>ファイルを適用中 ({0}/{1}): {2}</value></data>
+<data name="Ymm4UpdateComplete" xml:space="preserve"><value>{0} を v{1} に変更しました。</value></data>
+<data name="Ymm4UpdateFailed" xml:space="preserve"><value>更新／バージョン変更に失敗しました。\n{0}</value></data>
+<data name="Ymm4UpdateCancelled" xml:space="preserve"><value>更新／バージョン変更をキャンセルしました。</value></data>
+<data name="Ymm4LaunchAfterUpdate" xml:space="preserve"><value>更新後に YMM4 を起動する</value></data>
+<data name="Ymm4CurrentVersionInfo" xml:space="preserve"><value>現在: v{0} ({1})</value></data>
+<data name="Ymm4UpdateButtonTooltip" xml:space="preserve"><value>最新バージョンにアップデートします</value></data>
+<data name="OkButton" xml:space="preserve"><value>OK</value></data>
+<data name="YesButton" xml:space="preserve"><value>はい</value></data>
+<data name="NoButton" xml:space="preserve"><value>いいえ</value></data>
+<data name="CheckPluginUpdates" xml:space="preserve"><value>プラグインの更新を確認</value></data>
 </root>

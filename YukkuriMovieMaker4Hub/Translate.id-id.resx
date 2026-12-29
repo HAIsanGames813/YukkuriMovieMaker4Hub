@@ -616,4 +616,29 @@
 <data name="MatchYmm4Theme" xml:space="preserve"><value>Ikuti YMM4</value></data>
 <data name="LinkedInstance" xml:space="preserve"><value>Instans Tertaut</value></data>
 <data name="LinkedInstanceTooltip" xml:space="preserve"><value>Terapkan pengaturan tema (termasuk plugin tema) dari instans yang dipilih</value></data>
+<data name="Ymm4VersionLabel" xml:space="preserve"><value>Versi</value></data>
+<data name="Ymm4ApplyVersion" xml:space="preserve"><value>Terapkan</value></data>
+<data name="Ymm4UpdateNow" xml:space="preserve"><value>Perbarui Sekarang</value></data>
+<data name="Ymm4EditionStandard" xml:space="preserve"><value>Standar</value></data>
+<data name="Ymm4EditionLite" xml:space="preserve"><value>Lite</value></data>
+<data name="Ymm4LoadingVersions" xml:space="preserve"><value>Memuat daftar versi...</value></data>
+<data name="Ymm4VersionLoadFailed" xml:space="preserve"><value>Gagal memuat daftar versi: {0}</value></data>
+<data name="Ymm4SameVersion" xml:space="preserve"><value>Versi yang sama (v{0}) sudah terpasang.</value></data>
+<data name="Ymm4VersionChangeConfirm" xml:space="preserve"><value>Ubah {0} ({1})\ndari v{2} ke v{3}?\n\n* Folder user (pengaturan, plugin, dll.) akan dipertahankan.</value></data>
+<data name="Ymm4RunningWaitConfirm" xml:space="preserve"><value>{0} sedang berjalan.\nTutup YMM4 untuk menerapkan pembaruan.\n\nKlik Ya setelah menutup untuk melanjutkan atau Tidak untuk membatalkan.</value></data>
+<data name="Ymm4UpdatingTitle" xml:space="preserve"><value>Pembaruan / Ubah Versi YMM4</value></data>
+<data name="Ymm4GettingManifest" xml:space="preserve"><value>Mengambil info pembaruan...</value></data>
+<data name="Ymm4ComparingFiles" xml:space="preserve"><value>Membandingkan file ({0}/{1})</value></data>
+<data name="Ymm4DownloadingFile" xml:space="preserve"><value>Mengunduh ({0}/{1}): {2}</value></data>
+<data name="Ymm4ApplyingFiles" xml:space="preserve"><value>Menerapkan file ({0}/{1}): {2}</value></data>
+<data name="Ymm4UpdateComplete" xml:space="preserve"><value>{0} telah diperbarui ke v{1}.</value></data>
+<data name="Ymm4UpdateFailed" xml:space="preserve"><value>Gagal memperbarui / mengubah versi.\n{0}</value></data>
+<data name="Ymm4UpdateCancelled" xml:space="preserve"><value>Pembaruan / perubahan versi dibatalkan.</value></data>
+<data name="Ymm4LaunchAfterUpdate" xml:space="preserve"><value>Jalankan YMM4 setelah pembaruan</value></data>
+<data name="Ymm4CurrentVersionInfo" xml:space="preserve"><value>Saat ini: v{0} ({1})</value></data>
+<data name="Ymm4UpdateButtonTooltip" xml:space="preserve"><value>Perbarui ke versi terbaru</value></data>
+<data name="OkButton" xml:space="preserve"><value>OK</value></data>
+<data name="YesButton" xml:space="preserve"><value>Ya</value></data>
+<data name="NoButton" xml:space="preserve"><value>Tidak</value></data>
+<data name="CheckPluginUpdates" xml:space="preserve"><value>Periksa pembaruan plugin</value></data>
 </root>

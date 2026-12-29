@@ -379,6 +379,29 @@ namespace YukkuriMovieMaker4Hub.Controls
 
             ClearTextBoxFocusIfNeeded();
 
+            if (!IsDescendantOfThumb(e.OriginalSource as DependencyObject))
+            {
+                // YMM4と同様、つまみ以外のバー部分をクリックしたときはクリック位置へ飛ばず、
+                // つまみの左なら -Delta、右なら +Delta だけ変化させ、そのままドラッグしても値は変えない
+                double thumbCenterScreenX = PART_Slider.PointToScreen(new Point(GetCurrentValuePosition(), 0.0)).X;
+                double step = Delta <= 0 ? 1.0 : Delta;
+                double steppedValue = Value;
+                if (startCursor.X > thumbCenterScreenX)
+                {
+                    steppedValue = FixValue(Value + step);
+                }
+                else if (startCursor.X < thumbCenterScreenX)
+                {
+                    steppedValue = FixValue(Value - step);
+                }
+
+                StartEditing();
+                Value = steppedValue;
+                EndEditing();
+                e.Handled = true;
+                return;
+            }
+
             // 変更前のスライダー位置・幅を物理スクリーン座標で固定し、ScaleTransform変更による振動ループを防ぐ
             double trackLeftScreen = PART_Slider.PointToScreen(new Point(5.0, 0.0)).X;
             double trackRightScreen = PART_Slider.PointToScreen(new Point(Math.Max(6.0, PART_Slider.ActualWidth - 5.0), 0.0)).X;
@@ -389,14 +412,6 @@ namespace YukkuriMovieMaker4Hub.Controls
             _dragStartValue = Value;
             _isRelativeDragging = true;
             StartEditing();
-
-            if (!IsDescendantOfThumb(e.OriginalSource as DependencyObject))
-            {
-                double ratio = Math.Clamp((startCursor.X - trackLeftScreen) / trackWidthPx, 0.0, 1.0);
-                double clickedValue = FixValue(Min + ratio * (Max - Min));
-                _dragStartValue = clickedValue;
-                Value = clickedValue;
-            }
 
             if (!PART_Slider.CaptureMouse())
             {

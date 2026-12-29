@@ -28,6 +28,8 @@ namespace YukkuriMovieMaker4Hub
 
     public partial class YmmUpdateDialog : Window
     {
+        public bool ExecuteUpdate { get; private set; }
+
         public YmmUpdateDialog(string instanceName, string localVersion, Version? latestVersion, List<YmmUpdateItem> updates)
         {
             InitializeComponent();
@@ -36,6 +38,7 @@ namespace YukkuriMovieMaker4Hub
             InstanceNameText.Text = instanceName;
             CurrentVersionText.Text = $"v{localVersion}";
             LatestVersionText.Text = latestVersion != null ? $"v{latestVersion}" : Translate.Latest;
+            UpdateButton.Visibility = latestVersion != null ? Visibility.Visible : Visibility.Collapsed;
 
             var displayList = new List<YmmUpdateDisplayItem>();
             for (int i = 0; i < updates.Count; i++)
@@ -79,6 +82,13 @@ namespace YukkuriMovieMaker4Hub
                 Process.Start(new ProcessStartInfo("https://manjubox.net/ymm4/") { UseShellExecute = true });
             }
             catch { }
+        }
+
+        private void Update_Click(object sender, RoutedEventArgs e)
+        {
+            ExecuteUpdate = true;
+            DialogResult = true;
+            Close();
         }
 
         private void Close_Click(object sender, RoutedEventArgs e)
