@@ -180,10 +180,16 @@ namespace YukkuriMovieMaker4Hub
                 string fullFinal = Path.GetFullPath(finalDir);
                 string fullBase = Path.GetFullPath(installBase);
                 // 「.」や「..」はインストールベース自体を指すため、別フォルダとして作成できません。
-                // インスタンス名はそのまま保持し、ベース直下に展開します（既存インスタンスは保持・削除しません）。
                 bool isBaseItself = string.Equals(fullFinal, fullBase, StringComparison.OrdinalIgnoreCase);
+                if (isBaseItself)
+                {
+                    MessageBox.Show(Translate.InvalidInstanceNameBase, Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    File.Delete(tempZipPath);
+                    ResetUi();
+                    return;
+                }
 
-                if (Directory.Exists(finalDir) && !isBaseItself)
+                if (Directory.Exists(finalDir))
                 {
                     var r = MessageBox.Show(string.Format(Translate.FolderAlreadyExists, instanceFolderName), Translate.Confirm, MessageBoxButton.YesNo, MessageBoxImage.Question);
                     if (r != MessageBoxResult.Yes)
@@ -202,10 +208,7 @@ namespace YukkuriMovieMaker4Hub
                 var topFiles = Directory.GetFiles(tempExtractDir);
                 string sourceDir = (topDirs.Length == 1 && topFiles.Length == 0) ? topDirs[0] : tempExtractDir;
 
-                if (isBaseItself)
-                    MergeDirectoryInto(sourceDir, installBase);
-                else
-                    Directory.Move(sourceDir, finalDir);
+                Directory.Move(sourceDir, finalDir);
 
                 if (Directory.Exists(tempExtractDir))
                     Directory.Delete(tempExtractDir, true);
@@ -305,37 +308,6 @@ namespace YukkuriMovieMaker4Hub
                 return files.Length > 0 ? files[0] : string.Empty;
             }
             catch { return string.Empty; }
-        }
-
-        // sourceDir 配下の内容を destDir へマージ展開します（同名ファイルは上書き、フォルダは再帰マージ）。
-        // 「.」などでインストール先がベース自体になる場合に、既存インスタンスを壊さず展開するために使用します。
-        private static void MergeDirectoryInto(string sourceDir, string destDir)
-        {
-            foreach (var file in Directory.GetFiles(sourceDir))
-            {
-                string destFile = Path.Combine(destDir, Path.GetFileName(file));
-                try
-                {
-                    File.Move(file, destFile);
-                }
-                catch
-                {
-                    File.Copy(file, destFile, true);
-                    try { File.Delete(file); } catch { }
-                }
-            }
-            foreach (var dir in Directory.GetDirectories(sourceDir))
-            {
-                string destDir2 = Path.Combine(destDir, Path.GetFileName(dir));
-                if (!Directory.Exists(destDir2))
-                {
-                    try { Directory.Move(dir, destDir2); } catch { }
-                }
-                else
-                {
-                    try { MergeDirectoryInto(dir, destDir2); } catch { }
-                }
-            }
         }
 
         private void SetStatus(string text, double progress)

@@ -616,4 +616,5 @@
 <data name="MatchYmm4Theme" xml:space="preserve"><value>YMM4に合わせる</value></data>
 <data name="LinkedInstance" xml:space="preserve"><value>リンクするインスタンス</value></data>
 <data name="LinkedInstanceTooltip" xml:space="preserve"><value>選択したインスタンスのテーマ設定（テーマ変更プラグインを含む）を反映します</value></data>
+<data name="InvalidInstanceNameBase" xml:space="preserve"><value>「.」や「..」はインスタンス名として使用できません。</value></data>
 </root>
