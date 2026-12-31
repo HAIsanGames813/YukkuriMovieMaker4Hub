@@ -641,4 +641,5 @@
 <data name="YesButton" xml:space="preserve"><value>نعم</value></data>
 <data name="NoButton" xml:space="preserve"><value>لا</value></data>
 <data name="CheckPluginUpdates" xml:space="preserve"><value>التحقق من تحديثات الإضافات</value></data>
+<data name="InvalidInstanceNameBase" xml:space="preserve"><value>لا يمكن استخدام '.' أو '..' كأسماء للمثيل.</value></data>
 </root>

@@ -641,4 +641,5 @@
 <data name="YesButton" xml:space="preserve"><value>是</value></data>
 <data name="NoButton" xml:space="preserve"><value>否</value></data>
 <data name="CheckPluginUpdates" xml:space="preserve"><value>檢查外掛更新</value></data>
+<data name="InvalidInstanceNameBase" xml:space="preserve"><value>「.」和「..」無法作為執行個體名稱使用。</value></data>
 </root>

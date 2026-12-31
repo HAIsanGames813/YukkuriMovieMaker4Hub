@@ -26,6 +26,7 @@ namespace YukkuriMovieMaker4Hub
         {
             InitializeComponent();
             ThemeHelper.Sync(this);
+            WebBrowserExternalLinkHelper.Attach(ReadmeBrowser);
 
             CurrentVersion = currentVersion;
             LatestTag = latestTag;

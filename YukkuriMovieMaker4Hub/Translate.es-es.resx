@@ -641,4 +641,5 @@
 <data name="YesButton" xml:space="preserve"><value>Sí</value></data>
 <data name="NoButton" xml:space="preserve"><value>No</value></data>
 <data name="CheckPluginUpdates" xml:space="preserve"><value>Buscar actualizaciones de plugins</value></data>
+<data name="InvalidInstanceNameBase" xml:space="preserve"><value>No se pueden usar '.' ni '..' como nombres de instancia.</value></data>
 </root>

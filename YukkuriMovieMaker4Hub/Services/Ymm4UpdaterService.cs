@@ -114,7 +114,53 @@ namespace YukkuriMovieMaker4Hub
             {
                 throw new InvalidDataException("Invalid YMM4 update manifest.");
             }
+
+            ValidateManifest(manifest);
             return manifest;
+        }
+
+        private static void ValidateManifest(Ymm4Manifest manifest)
+        {
+            // Hash names are passed to IncrementalHash. Accept only the algorithm the
+            // official manifest is expected to use, so malformed input fails clearly.
+            if (!string.Equals(manifest.HashAlgorithm, "SHA256", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Unsupported hash algorithm in YMM4 update manifest.");
+
+            var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in manifest.Files)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.File) || entry.Size < 0 || string.IsNullOrWhiteSpace(entry.Hash))
+                    throw new InvalidDataException("Invalid file entry in YMM4 update manifest.");
+
+                string relative = entry.File.Replace('\\', '/');
+                if (relative.StartsWith("/", StringComparison.Ordinal) ||
+                    relative.Contains(':') ||
+                    relative.Split('/').Any(segment => segment.Length == 0 || segment == "." || segment == ".."))
+                    throw new InvalidDataException("Unsafe file path in YMM4 update manifest.");
+
+                if (!paths.Add(relative))
+                    throw new InvalidDataException("Duplicate file path in YMM4 update manifest.");
+
+                try
+                {
+                    if (Convert.FromBase64String(entry.Hash).Length != 32)
+                        throw new InvalidDataException("Invalid SHA-256 hash in YMM4 update manifest.");
+                }
+                catch (FormatException ex)
+                {
+                    throw new InvalidDataException("Invalid SHA-256 hash in YMM4 update manifest.", ex);
+                }
+            }
+        }
+
+        private static string GetContainedPath(string rootDirectory, string relativePath)
+        {
+            string root = Path.GetFullPath(rootDirectory);
+            string fullPath = Path.GetFullPath(Path.Combine(root, relativePath));
+            string rootPrefix = Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Update path escapes its destination directory.");
+            return fullPath;
         }
 
         public static bool IsInstanceProcessRunning(string exePath)
@@ -190,7 +236,7 @@ namespace YukkuriMovieMaker4Hub
                         await hashSem.WaitAsync(ct).ConfigureAwait(false);
                         try
                         {
-                            string localPath = Path.Combine(appDir, entry.File);
+                            string localPath = GetContainedPath(appDir, entry.File);
                             bool isMatch = false;
                             if (File.Exists(localPath))
                             {
@@ -245,7 +291,7 @@ namespace YukkuriMovieMaker4Hub
                         {
                             string relUrl = entry.File.Replace('\\', '/');
                             string fileUrl = $"{baseUrl}/{Uri.EscapeDataString(relUrl).Replace("%2F", "/")}";
-                            string destPath = Path.Combine(tempAppDir, entry.File);
+                            string destPath = GetContainedPath(tempAppDir, entry.File);
                             string? destDir = Path.GetDirectoryName(destPath);
                             if (!string.IsNullOrEmpty(destDir) && !Directory.Exists(destDir))
                             {
@@ -348,7 +394,7 @@ namespace YukkuriMovieMaker4Hub
                     ct.ThrowIfCancellationRequested();
                     string src = files[i];
                     string rel = Path.GetRelativePath(tempAppDir, src);
-                    string dst = Path.Combine(appDir, rel);
+                    string dst = GetContainedPath(appDir, rel);
                     string? dstDir = Path.GetDirectoryName(dst);
                     if (!string.IsNullOrEmpty(dstDir) && !Directory.Exists(dstDir))
                     {

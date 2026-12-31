@@ -39,13 +39,6 @@ namespace YukkuriMovieMaker4Hub
                 html = RewriteRelativeImagePaths(html, rawBase);
             }
 
-            // 外部リンクを新しいウィンドウで開けるように target="_blank" を付与（アンカーリンクは除外）
-            html = Regex.Replace(
-                html,
-                @"<a\s+(?![^>]*\btarget\s*=)(?![^>]*\bhref\s*=\s*[""']#)",
-                "<a target=\"_blank\" ",
-                RegexOptions.IgnoreCase);
-
             return WrapHtmlDocument(html, title, preserveLineBreaks: false, compact: compact);
         }
 

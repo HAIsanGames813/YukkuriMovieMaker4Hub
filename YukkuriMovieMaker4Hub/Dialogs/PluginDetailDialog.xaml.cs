@@ -35,29 +35,11 @@ namespace YukkuriMovieMaker4Hub
             ThemeHelper.Sync(this);
             DataContext = plugin;
 
-            SuppressScriptErrors(GitHubReadmeBrowser);
-            SuppressScriptErrors(BoothBrowser);
+            WebBrowserExternalLinkHelper.Attach(GitHubReadmeBrowser);
+            WebBrowserExternalLinkHelper.Attach(BoothBrowser);
 
             ConfigureTabs();
             LoadLinks();
-        }
-
-        private static void SuppressScriptErrors(WebBrowser? wb)
-        {
-            if (wb == null) return;
-            wb.Navigated += (s, e) =>
-            {
-                try
-                {
-                    dynamic? doc = wb.Document;
-                    if (doc != null)
-                    {
-                        var parent = doc.parentWindow;
-                        if (parent != null) parent.onerror = null;
-                    }
-                }
-                catch { }
-            };
         }
 
         private void ConfigureTabs()
@@ -342,7 +324,7 @@ namespace YukkuriMovieMaker4Hub
                         TryGetJsonString(shop, "name", out var shopName) && !string.IsNullOrWhiteSpace(shopName))
                     {
                         string shopHtml = TryGetJsonString(shop, "url", out var shopUrl) && !string.IsNullOrWhiteSpace(shopUrl)
-                            ? $"<a href=\"{System.Web.HttpUtility.HtmlAttributeEncode(shopUrl)}\" target=\"_blank\">{System.Web.HttpUtility.HtmlEncode(shopName)}</a>"
+                            ? $"<a href=\"{System.Web.HttpUtility.HtmlAttributeEncode(shopUrl)}\">{System.Web.HttpUtility.HtmlEncode(shopName)}</a>"
                             : System.Web.HttpUtility.HtmlEncode(shopName);
                         metaRows.Add((Translate.AuthorColumn, shopHtml));
                     }
@@ -443,7 +425,7 @@ namespace YukkuriMovieMaker4Hub
                             string caption = TryGetJsonString(img, "caption", out var cap) ? cap : "";
                             string encodedUrl = System.Web.HttpUtility.HtmlAttributeEncode(imgUrl);
                             string encodedCaption = System.Web.HttpUtility.HtmlAttributeEncode(caption);
-                            sb.AppendLine($"<a href=\"{encodedUrl}\" target=\"_blank\" title=\"{encodedCaption}\"><img src=\"{encodedUrl}\" alt=\"{encodedCaption}\" /></a>");
+                            sb.AppendLine($"<a href=\"{encodedUrl}\" title=\"{encodedCaption}\"><img src=\"{encodedUrl}\" alt=\"{encodedCaption}\" /></a>");
                         }
                         sb.AppendLine("</div>");
                     }
@@ -495,7 +477,6 @@ namespace YukkuriMovieMaker4Hub
             // BOOTH 内の相対画像URLを絶対URLに補正
             resultHtml = Regex.Replace(resultHtml, @"src=""(//[^""]+)""", "src=\"https:$1\"", RegexOptions.IgnoreCase);
             resultHtml = Regex.Replace(resultHtml, @"src=""(/[^""]+)""", "src=\"https://booth.pm$1\"", RegexOptions.IgnoreCase);
-            resultHtml = Regex.Replace(resultHtml, @"<a\s+(?![^>]*\btarget\s*=)", "<a target=\"_blank\" ", RegexOptions.IgnoreCase);
 
             return GitHubMarkdownRenderer.WrapHtmlDocument(resultHtml, title, preserveLineBreaks: false);
         }
@@ -570,7 +551,7 @@ namespace YukkuriMovieMaker4Hub
             string linked = Regex.Replace(
                 encoded,
                 @"https?://[^\s<]+",
-                m => $"<a href=\"{m.Value}\" target=\"_blank\">{m.Value}</a>",
+                m => $"<a href=\"{m.Value}\">{m.Value}</a>",
                 RegexOptions.IgnoreCase);
             return linked.Replace("\n", "<br/>");
         }

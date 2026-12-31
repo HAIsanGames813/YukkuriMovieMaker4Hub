@@ -641,4 +641,5 @@
 <data name="YesButton" xml:space="preserve"><value>Ya</value></data>
 <data name="NoButton" xml:space="preserve"><value>Tidak</value></data>
 <data name="CheckPluginUpdates" xml:space="preserve"><value>Periksa pembaruan plugin</value></data>
+<data name="InvalidInstanceNameBase" xml:space="preserve"><value>'.' dan '..' tidak dapat digunakan sebagai nama instans.</value></data>
 </root>

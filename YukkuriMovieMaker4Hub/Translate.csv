@@ -582,3 +582,4 @@
 "YesButton","メッセージボックスはいボタン","はい","Yes","是","是","예","Sí","نعم","Ya"
 "NoButton","メッセージボックスいいえボタン","いいえ","No","否","否","아니요","No","لا","Tidak"
 "CheckPluginUpdates","プラグイン更新確認ボタンツールチップ","プラグインの更新を確認","Check for plugin updates","检查插件更新","檢查外掛更新","플러그인 업데이트 확인","Buscar actualizaciones de plugins","التحقق من تحديثات الإضافات","Periksa pembaruan plugin"
+"InvalidInstanceNameBase","インスタンス名に「.」や「..」が指定されたときのエラー","「.」や「..」はインスタンス名として使用できません。","'.' and '..' cannot be used as instance names.","“.”和“..”不能用作实例名称。","「.」和「..」無法作為執行個體名稱使用。","'.' 및 '..'는 인스턴스 이름으로 사용할 수 없습니다.","No se pueden usar '.' ni '..' como nombres de instancia.","لا يمكن استخدام '.' أو '..' كأسماء للمثيل.","'.' dan '..' tidak dapat digunakan sebagai nama instans."

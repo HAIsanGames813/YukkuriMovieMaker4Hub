@@ -641,4 +641,5 @@
 <data name="YesButton" xml:space="preserve"><value>是</value></data>
 <data name="NoButton" xml:space="preserve"><value>否</value></data>
 <data name="CheckPluginUpdates" xml:space="preserve"><value>检查插件更新</value></data>
+<data name="InvalidInstanceNameBase" xml:space="preserve"><value>“.”和“..”不能用作实例名称。</value></data>
 </root>

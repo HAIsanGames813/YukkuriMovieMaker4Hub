@@ -19,25 +19,8 @@ namespace YukkuriMovieMaker4Hub
             InitializeComponent();
             ThemeHelper.Sync(this);
             DataContext = this;
-            SuppressScriptErrors(ReleaseBrowser);
+            WebBrowserExternalLinkHelper.Attach(ReleaseBrowser);
             LoadReleases();
-        }
-
-        private static void SuppressScriptErrors(WebBrowser? wb)
-        {
-            if (wb == null) return;
-            try
-            {
-                var axIWebBrowser2 = typeof(WebBrowser).GetProperty(
-                    "AxIWebBrowser2",
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                var comObj = axIWebBrowser2?.GetValue(wb);
-                comObj?.GetType().InvokeMember(
-                    "Silent",
-                    System.Reflection.BindingFlags.SetProperty,
-                    null, comObj, new object[] { true });
-            }
-            catch { }
         }
 
         public string DialogTitle => string.Format(Translate.VersionReleaseSelectTitle, _plugin.Owner?.ToUpper(), _plugin.Repo?.ToUpper());
