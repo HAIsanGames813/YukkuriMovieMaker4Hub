@@ -251,7 +251,15 @@ namespace YukkuriMovieMaker4Hub
         {
             if (!string.IsNullOrWhiteSpace(NameTextBox.Text))
             {
-                _instance.Name = NameTextBox.Text.Trim();
+                string name = NameTextBox.Text.Trim();
+                if (name is "." or "..")
+                {
+                    ThemedMessageBox.Show("インスタンス名に「.」または「..」は使用できません。", Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    NameTextBox.Focus();
+                    NameTextBox.SelectAll();
+                    return;
+                }
+                _instance.Name = name;
             }
 
             if (!string.IsNullOrWhiteSpace(ExePathTextBox.Text))
