@@ -21,6 +21,8 @@ namespace YukkuriMovieMaker4Hub
             ? "YukkuriMovieMaker4"
             : NameTextBox.Text.Trim();
 
+        private static bool IsInvalidInstanceName(string name) => name is "." or "..";
+
         public string? ResultExePath { get; private set; }
         public List<string> InheritedSettingFiles { get; private set; } = new List<string>();
 
@@ -107,6 +109,12 @@ namespace YukkuriMovieMaker4Hub
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
+            if (IsInvalidInstanceName(InstanceName))
+            {
+                ThemedMessageBox.Show("インスタンス名に「.」または「..」は使用できません。", Translate.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             string exePath = ExePathTextBox.Text.Trim();
             if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath))
             {
@@ -132,6 +140,10 @@ namespace YukkuriMovieMaker4Hub
 
             try
             {
+                string instanceFolderName = InstanceName;
+                if (IsInvalidInstanceName(instanceFolderName))
+                    throw new InvalidOperationException("インスタンス名に「.」または「..」は使用できません。");
+
                 bool isLite = EditionComboBox.SelectedIndex == 1;
 
                 SetStatus(Translate.CheckingLatestVersion, 5);
@@ -175,13 +187,14 @@ namespace YukkuriMovieMaker4Hub
                 }
 
                 SetStatus(Translate.Extracting, 75);
-                string instanceFolderName = InstanceName;
                 string finalDir = Path.Combine(installBase, instanceFolderName);
                 string fullFinal = Path.GetFullPath(finalDir);
                 string fullBase = Path.GetFullPath(installBase);
-                // 「.」や「..」はインストールベース自体を指すため、別フォルダとして作成できません。
-                // インスタンス名はそのまま保持し、ベース直下に展開します（既存インスタンスは保持・削除しません）。
                 bool isBaseItself = string.Equals(fullFinal, fullBase, StringComparison.OrdinalIgnoreCase);
+
+                string basePrefix = Path.TrimEndingDirectorySeparator(fullBase) + Path.DirectorySeparatorChar;
+                if (isBaseItself || !fullFinal.StartsWith(basePrefix, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("インスタンスの保存先が許可されたフォルダの外です。");
 
                 if (Directory.Exists(finalDir) && !isBaseItself)
                 {
@@ -202,10 +215,7 @@ namespace YukkuriMovieMaker4Hub
                 var topFiles = Directory.GetFiles(tempExtractDir);
                 string sourceDir = (topDirs.Length == 1 && topFiles.Length == 0) ? topDirs[0] : tempExtractDir;
 
-                if (isBaseItself)
-                    MergeDirectoryInto(sourceDir, installBase);
-                else
-                    Directory.Move(sourceDir, finalDir);
+                Directory.Move(sourceDir, finalDir);
 
                 if (Directory.Exists(tempExtractDir))
                     Directory.Delete(tempExtractDir, true);
